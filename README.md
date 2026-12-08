@@ -2,11 +2,11 @@
 
 ## Öğrenci Bilgileri
 
-- Öğrenci Numarası: B231210571
-- Adı Soyadı: MONZER AIYASH
-- Ders: WEB PROGRAMLAMA
-- Ders Grubu: 1. Öğretim B
-- GitHub Bağlantısı: https://github.com/monzeraiyash/SifaPati
+- **Öğrenci Numarası :** B231210571
+- **Adı Soyadı :** MONZER AIYASH
+- **Ders :** WEB PROGRAMLAMA
+- **Ders Grubu :** 1. Öğretim B
+- **GitHub Bağlantısı :** https://github.com/monzeraiyash/SifaPati
 
 ## Proje Tanıtımı
 
