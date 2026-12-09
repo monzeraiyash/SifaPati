@@ -1,0 +1,54 @@
+@using System.Globalization
+@model IReadOnlyList<Hizmet>
+@{
+    ViewData["Title"] = "Hizmetler";
+    var yonetici = User.IsInRole("Admin");
+}
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <h1 class="mb-0">Hizmetler</h1>
+    @if (yonetici)
+    {
+        <a class="btn btn-primary" asp-action="Ekle">Hizmet Ekle</a>
+    }
+</div>
+
+@if (Model.Count == 0)
+{
+    <p>Henüz kayıtlı hizmet bulunmuyor.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Hizmet adı</th>
+                    <th scope="col" class="text-end">Süre (dakika)</th>
+                    <th scope="col" class="text-end">Ücret</th>
+                    @if (yonetici)
+                    {
+                        <th scope="col" class="text-end">İşlemler</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var hizmet in Model)
+                {
+                    <tr>
+                        <th scope="row">@hizmet.HizmetAdi</th>
+                        <td class="text-end">@hizmet.SureDakika</td>
+                        <td class="text-end">@hizmet.Ucret.ToString("N2", CultureInfo.GetCultureInfo("tr-TR"))</td>
+                        @if (yonetici)
+                        {
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-outline-primary" asp-action="Duzenle" asp-route-id="@hizmet.HizmetId">Düzenle</a>
+                                <a class="btn btn-sm btn-outline-danger" asp-action="Sil" asp-route-id="@hizmet.HizmetId">Sil</a>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
