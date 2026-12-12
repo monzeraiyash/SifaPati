@@ -1,0 +1,33 @@
+@page
+@model EmailModel
+@{
+    ViewData["Title"] = "E-posta adresi";
+}
+
+<h2>@ViewData["Title"]</h2>
+<partial name="/Areas/Identity/Pages/Account/_StatusMessage.cshtml" model="Model.StatusMessage" />
+<form method="post" class="kayit-formu col-md-6">
+    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label">Kayıtlı e-posta adresi</label>
+        <input asp-for="Email" class="form-control" disabled />
+    </div>
+    @if (Model.IsEmailConfirmed)
+    {
+        <p class="text-success">E-posta adresiniz onaylı.</p>
+    }
+    else
+    {
+        <button type="submit" class="btn btn-outline-primary mb-3" id="email-verification" asp-page-handler="SendVerificationEmail" formnovalidate>Doğrulama e-postası gönder</button>
+    }
+    <div class="mb-3">
+        <label asp-for="Input.NewEmail" class="form-label">Yeni e-posta adresi</label>
+        <input asp-for="Input.NewEmail" class="form-control" autocomplete="email" />
+        <span asp-validation-for="Input.NewEmail" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary" id="change-email-button" asp-page-handler="ChangeEmail">E-posta adresini değiştir</button>
+</form>
+
+@section Scripts {
+    <partial name="/Views/Shared/_ValidationScriptsPartial.cshtml" />
+}

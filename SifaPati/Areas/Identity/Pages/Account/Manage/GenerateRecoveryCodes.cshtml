@@ -1,0 +1,12 @@
+@page
+@model GenerateRecoveryCodesModel
+@{
+    ViewData["Title"] = "Kurtarma kodları oluştur";
+}
+
+<h2>@ViewData["Title"]</h2>
+<partial name="/Areas/Identity/Pages/Account/_StatusMessage.cshtml" model="Model.StatusMessage" />
+<p>Yeni kodlar önceki kurtarma kodlarının yerini alır. Doğrulama cihazınıza erişemezseniz hesabınıza girmek için bu kodlara ihtiyacınız olacaktır.</p>
+<form method="post" class="col-md-6">
+    <button type="submit" class="btn btn-primary">Yeni kurtarma kodları oluştur</button>
+</form>

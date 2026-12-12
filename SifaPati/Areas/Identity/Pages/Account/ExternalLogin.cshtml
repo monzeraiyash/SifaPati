@@ -1,0 +1,21 @@
+@page
+@model ExternalLoginModel
+@{
+    ViewData["Title"] = "Hesabı bağla";
+}
+
+<h1>@ViewData["Title"]</h1>
+<p>@Model.ProviderDisplayName hesabınızı ŞifaPati ile kullanmak için e-posta adresinizi girin.</p>
+<form method="post" class="kayit-formu col-md-6" asp-page-handler="Confirmation" asp-route-returnUrl="@ViewData["DonusAdresi"]">
+    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+    <div class="mb-3">
+        <label asp-for="Input.Email" class="form-label">E-posta adresi</label>
+        <input asp-for="Input.Email" class="form-control" autocomplete="username" />
+        <span asp-validation-for="Input.Email" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Hesabı bağla</button>
+</form>
+
+@section Scripts {
+    <partial name="/Views/Shared/_ValidationScriptsPartial.cshtml" />
+}

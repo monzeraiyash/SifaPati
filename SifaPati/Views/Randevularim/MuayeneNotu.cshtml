@@ -1,0 +1,31 @@
+@using System.Globalization
+@model MuayeneNotuSayfasi
+@{
+    ViewData["Title"] = "Muayene notu";
+    var randevu = Model.Randevu;
+    var kultur = CultureInfo.GetCultureInfo("tr-TR");
+}
+
+<a asp-action="Index">Randevularım</a>
+<h1 class="mt-2 mb-3">@randevu.EvcilHayvan.Ad – Muayene notu</h1>
+<p>@randevu.Tarih.ToString("dd.MM.yyyy", kultur) · @randevu.Baslangic.ToString("HH:mm") · @randevu.HizmetAdi · Tamamlandı</p>
+<form asp-action="MuayeneNotu" asp-route-id="@randevu.RandevuId" method="post" class="col-md-8 kayit-formu">
+    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+    @if (Context.Response.StatusCode == StatusCodes.Status409Conflict && randevu.MuayeneNotu != null)
+    {
+        <h2 class="h6">Kayıtlı not</h2>
+        <p class="muayene-notu">@randevu.MuayeneNotu</p>
+    }
+    <input type="hidden" asp-for="Form.Surum" />
+    <div class="mb-3">
+        <label asp-for="Form.Not" class="form-label"></label>
+        <textarea asp-for="Form.Not" class="form-control" rows="5" required></textarea>
+        <span asp-validation-for="Form.Not" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Randevulara dön</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

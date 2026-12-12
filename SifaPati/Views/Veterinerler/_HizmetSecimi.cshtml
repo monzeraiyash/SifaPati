@@ -1,0 +1,19 @@
+@model VeterinerFormu
+
+<fieldset class="mb-4">
+    <legend class="col-form-label pt-0">Verdiği hizmetler</legend>
+    @if (Model.HizmetSecenekleri.Count == 0)
+    {
+        <p class="form-text">Henüz kayıtlı hizmet bulunmuyor.</p>
+    }
+    @foreach (var hizmet in Model.HizmetSecenekleri)
+    {
+        <div class="form-check">
+            <input class="form-check-input" id="hizmet-@hizmet.HizmetId" type="checkbox"
+                   name="@nameof(Model.SecilenHizmetler)" value="@hizmet.HizmetId"
+                   checked="@Model.SecilenHizmetler.Contains(hizmet.HizmetId)" />
+            <label class="form-check-label" for="hizmet-@hizmet.HizmetId">@hizmet.HizmetAdi</label>
+        </div>
+    }
+    <span asp-validation-for="SecilenHizmetler" class="text-danger"></span>
+</fieldset>

@@ -1,0 +1,12 @@
+@page
+@model Disable2faModel
+@{
+    ViewData["Title"] = "İki adımlı doğrulamayı kapat";
+}
+
+<h2>@ViewData["Title"]</h2>
+<partial name="/Areas/Identity/Pages/Account/_StatusMessage.cshtml" model="Model.StatusMessage" />
+<p>İki adımlı doğrulama kapatıldığında doğrulama uygulamanızın kurulum anahtarı aynı kalır.</p>
+<form method="post" class="col-md-6">
+    <button type="submit" class="btn btn-danger">İki adımlı doğrulamayı kapat</button>
+</form>

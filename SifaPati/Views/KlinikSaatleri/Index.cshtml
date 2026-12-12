@@ -1,0 +1,22 @@
+@model IReadOnlyList<KlinikCalismaGunu>
+@{
+    ViewData["Title"] = "Klinik çalışma saatleri";
+    var yonetici = User.IsInRole("Admin");
+}
+<h1>@ViewData["Title"]</h1>
+<table class="table align-middle">
+    <thead><tr><th>Gün</th><th>Çalışma saatleri</th>@if (yonetici) { <th>İşlemler</th> }</tr></thead>
+    <tbody>
+    @foreach (var gun in Model)
+    {
+        <tr>
+            <th scope="row">@gun.GunAdi</th>
+            <td>@(gun.Acilis.HasValue ? $"{gun.Acilis:HH:mm} – {gun.Kapanis:HH:mm}" : "Kapalı")</td>
+            @if (yonetici)
+            {
+                <td><a asp-action="Duzenle" asp-route-id="@((int)gun.Gun)">Düzenle</a></td>
+            }
+        </tr>
+    }
+    </tbody>
+</table>

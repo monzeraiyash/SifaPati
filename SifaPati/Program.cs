@@ -1,6 +1,10 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using ModelContextProtocol.AspNetCore;
+using SifaPati.Areas.Identity;
 using SifaPati.Data;
+using SifaPati.Mcp;
 using SifaPati.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -11,11 +15,41 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 builder.Services.AddScoped<HizmetService>();
+builder.Services.AddScoped<VeterinerService>();
+builder.Services.AddScoped<MusaitlikService>();
+builder.Services.AddScoped<EvcilHayvanService>();
+builder.Services.AddScoped<AsiKaydiService>();
+builder.Services.AddScoped<RandevuService>();
 
 builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true)
     .AddRoles<IdentityRole>()
+    .AddErrorDescriber<HesapHatalari>()
+    .AddUserManager<UyeKullaniciYoneticisi>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
-builder.Services.AddControllersWithViews();
+// Rol değişikliklerini açık oturumlara bir sonraki istekte yansıt.
+builder.Services.Configure<SecurityStampValidatorOptions>(ayarlar => ayarlar.ValidationInterval = TimeSpan.Zero);
+builder.Services.AddAuthentication().AddBearerToken(McpErisimi.Sema, ayarlar =>
+    ayarlar.BearerTokenExpiration = TimeSpan.FromMinutes(15));
+builder.Services.AddAuthorizationBuilder().AddPolicy(McpErisimi.Sema, ilke => ilke
+    .AddAuthenticationSchemes(McpErisimi.Sema)
+    .RequireAuthenticatedUser()
+    .RequireRole(UyeKullaniciYoneticisi.UyeRolu)
+    .RequireAssertion(McpErisimi.GuncelUyeMiAsync));
+builder.Services.AddMcpServer()
+    .WithHttpTransport(ayarlar => ayarlar.SessionMode = HttpServerSessionMode.Stateless)
+    .WithTools<AsiTakvimiAraci>()
+    .WithTools<UygunSaatlerAraci>()
+    .WithTools<RandevuOlusturAraci>();
+builder.Services.AddControllersWithViews(ayarlar =>
+    ayarlar.ModelMetadataDetailsProviders.Add(new HesapDogrulamaMetinleri()));
+builder.Services.AddRazorPages(ayarlar =>
+{
+    ayarlar.Conventions.AddAreaFolderApplicationModelConvention("Identity", "/Account",
+        sayfa => sayfa.Filters.Add(new HesapBildirimleri()));
+    foreach (var yol in new[] { "/Account/Manage/EnableAuthenticator", "/Account/Manage/Disable2fa" })
+        ayarlar.Conventions.AddAreaPageApplicationModelConvention("Identity", yol,
+            sayfa => sayfa.Filters.Add(new TypeFilterAttribute<DogrulamaOturumu>()));
+});
 
 var app = builder.Build();
 
@@ -49,7 +83,10 @@ else
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
+
+app.MapMcp("/mcp").RequireAuthorization(McpErisimi.Sema);
 
 app.MapStaticAssets();
 

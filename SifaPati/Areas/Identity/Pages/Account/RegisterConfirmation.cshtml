@@ -1,0 +1,16 @@
+@page
+@model RegisterConfirmationModel
+@{
+    ViewData["Title"] = "Hesap onayı";
+}
+
+<h1>@ViewData["Title"]</h1>
+@if (Model.DisplayConfirmAccountLink)
+{
+    <p>E-posta gönderimi yapılandırılmadığı için hesabınızı buradan onaylayabilirsiniz.</p>
+    <a id="confirm-link" class="btn btn-primary" href="@Model.EmailConfirmationUrl">Hesabımı onayla</a>
+}
+else
+{
+    <p>Hesabınızı onaylamak için e-postanıza gönderilen bağlantıyı açın.</p>
+}

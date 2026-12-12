@@ -1,0 +1,7 @@
+@model string
+@using SifaPati.Areas.Identity
+@if (!string.IsNullOrWhiteSpace(Model))
+{
+    var (metin, hata) = HesapBildirimleri.Durum(Model);
+    <p class="alert @(hata ? "alert-danger" : "alert-success")" role="status">@metin</p>
+}

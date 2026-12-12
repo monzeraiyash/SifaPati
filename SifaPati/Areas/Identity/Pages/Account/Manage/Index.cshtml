@@ -1,0 +1,25 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Profil";
+}
+
+<h2>@ViewData["Title"]</h2>
+<partial name="/Areas/Identity/Pages/Account/_StatusMessage.cshtml" model="Model.StatusMessage" />
+<form method="post" class="kayit-formu col-md-6">
+    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+    <div class="mb-3">
+        <label asp-for="Username" class="form-label">Kullanıcı adı</label>
+        <input asp-for="Username" class="form-control" disabled />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.PhoneNumber" class="form-label">Telefon numarası</label>
+        <input asp-for="Input.PhoneNumber" class="form-control" autocomplete="tel" />
+        <span asp-validation-for="Input.PhoneNumber" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary" id="update-profile-button">Kaydet</button>
+</form>
+
+@section Scripts {
+    <partial name="/Views/Shared/_ValidationScriptsPartial.cshtml" />
+}

@@ -1,0 +1,29 @@
+@page
+@model ExternalLoginsModel
+@{
+    ViewData["Title"] = "Bağlı hesaplar";
+}
+
+<h2>@ViewData["Title"]</h2>
+<partial name="/Areas/Identity/Pages/Account/_StatusMessage.cshtml" model="Model.StatusMessage" />
+@foreach (var hesap in Model.CurrentLogins ?? [])
+{
+    <p>@hesap.ProviderDisplayName</p>
+    @if (Model.ShowRemoveButton)
+    {
+        <form asp-page-handler="RemoveLogin" method="post" class="mb-3">
+            <input name="LoginProvider" value="@hesap.LoginProvider" type="hidden" />
+            <input name="ProviderKey" value="@hesap.ProviderKey" type="hidden" />
+            <button type="submit" class="btn btn-primary">Bağlantıyı kaldır</button>
+        </form>
+    }
+}
+@if (Model.OtherLogins is { Count: > 0 })
+{
+    <form asp-page-handler="LinkLogin" method="post">
+        @foreach (var saglayici in Model.OtherLogins)
+        {
+            <button type="submit" class="btn btn-outline-primary" name="provider" value="@saglayici.Name">@saglayici.DisplayName hesabını bağla</button>
+        }
+    </form>
+}

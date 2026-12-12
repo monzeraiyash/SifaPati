@@ -1,0 +1,24 @@
+@page
+@model DeletePersonalDataModel
+@{
+    ViewData["Title"] = "Hesabı sil";
+}
+
+<h2>@ViewData["Title"]</h2>
+<p>Hesabınız kalıcı olarak silinecektir. Bu işlem geri alınamaz.</p>
+<form method="post" class="kayit-formu col-md-6">
+    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+    @if (Model.RequirePassword)
+    {
+        <div class="mb-3">
+            <label asp-for="Input.Password" class="form-label">Parola</label>
+            <input asp-for="Input.Password" class="form-control" autocomplete="current-password" />
+            <span asp-validation-for="Input.Password" class="text-danger"></span>
+        </div>
+    }
+    <button type="submit" class="btn btn-danger">Verilerimi ve hesabımı sil</button>
+</form>
+
+@section Scripts {
+    <partial name="/Views/Shared/_ValidationScriptsPartial.cshtml" />
+}

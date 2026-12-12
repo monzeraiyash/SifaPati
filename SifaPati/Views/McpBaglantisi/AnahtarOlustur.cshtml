@@ -1,0 +1,11 @@
+@model string
+@{
+    ViewData["Title"] = "MCP bağlantısı";
+}
+
+<h1>@ViewData["Title"]</h1>
+<label for="mcp-anahtari" class="form-label">Kişisel erişim anahtarınız</label>
+<textarea id="mcp-anahtari" class="form-control mb-2" rows="3" readonly spellcheck="false">@Model</textarea>
+<p>Bu anahtar 15 dakika geçerlidir. MCP istemcinizde <code>Authorization</code> başlığına
+    <code>Bearer</code>, bir boşluk ve bu anahtarı girin.</p>
+<a asp-controller="Hayvanlarim" asp-action="Index">Hayvanlarıma dön</a>

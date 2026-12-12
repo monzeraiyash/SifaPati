@@ -1,0 +1,23 @@
+@{
+    ViewData["Title"] = "Yönetim Paneli";
+}
+
+<h1 class="mb-4">@ViewData["Title"]</h1>
+<nav class="col-lg-8 list-group" aria-label="Yönetim işlemleri">
+    <a class="list-group-item list-group-item-action p-3" asp-controller="RandevuYonetimi" asp-action="Index">
+        <span class="h5 d-block">Randevu Yönetimi</span>
+        <span>Tüm randevuları görüntüleyin, bekleyen talepleri onaylayın veya reddedin.</span>
+    </a>
+    <a class="list-group-item list-group-item-action p-3" asp-controller="Veterinerler" asp-action="Index">
+        <span class="h5 d-block">Veterinerler</span>
+        <span>Hekimlerin uzmanlık alanlarını, verdikleri hizmetleri ve müsaitlik saatlerini düzenleyin.</span>
+    </a>
+    <a class="list-group-item list-group-item-action p-3" asp-controller="Hizmetler" asp-action="Index">
+        <span class="h5 d-block">Hizmetler</span>
+        <span>Hizmet ekleyin, hizmet sürelerini ve ücretlerini güncelleyin.</span>
+    </a>
+    <a class="list-group-item list-group-item-action p-3" asp-controller="KlinikSaatleri" asp-action="Index">
+        <span class="h5 d-block">Klinik çalışma saatleri</span>
+        <span>Kliniğin açık olduğu günleri, açılış ve kapanış saatlerini belirleyin.</span>
+    </a>
+</nav>

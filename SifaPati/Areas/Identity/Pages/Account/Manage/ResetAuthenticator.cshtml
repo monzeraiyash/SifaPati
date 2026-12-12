@@ -1,0 +1,12 @@
+@page
+@model ResetAuthenticatorModel
+@{
+    ViewData["Title"] = "Doğrulama anahtarını sıfırla";
+}
+
+<h2>@ViewData["Title"]</h2>
+<partial name="/Areas/Identity/Pages/Account/_StatusMessage.cshtml" model="Model.StatusMessage" />
+<p>Anahtarı sıfırlarsanız uygulamanızı yeni anahtarla kurup doğrulayana kadar iki adımlı doğrulama kapalı kalır.</p>
+<form method="post" class="col-md-6">
+    <button type="submit" class="btn btn-danger">Anahtarı sıfırla</button>
+</form>

@@ -1,0 +1,27 @@
+@{
+    Layout = "/Views/Shared/_Layout.cshtml";
+}
+
+<h1>Hesabım</h1>
+<div class="row">
+    <nav class="col-md-3 mb-3" aria-label="Hesap ayarları">
+        <ul class="nav flex-column">
+            <li><a class="nav-link" asp-page="./Index">Profil</a></li>
+            <li><a class="nav-link" asp-page="./Email">E-posta adresi</a></li>
+            <li><a class="nav-link" asp-page="./ChangePassword">Parola</a></li>
+            @if (ViewData["ManageNav.HasExternalLogins"] is true)
+            {
+                <li><a class="nav-link" asp-page="./ExternalLogins">Bağlı hesaplar</a></li>
+            }
+            <li><a class="nav-link" asp-page="./TwoFactorAuthentication">İki adımlı doğrulama</a></li>
+            <li><a class="nav-link" asp-page="./PersonalData">Kişisel veriler</a></li>
+        </ul>
+    </nav>
+    <div class="col-md-9">
+        @RenderBody()
+    </div>
+</div>
+
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

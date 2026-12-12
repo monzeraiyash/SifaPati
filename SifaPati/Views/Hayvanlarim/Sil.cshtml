@@ -1,0 +1,13 @@
+@model EvcilHayvan
+@{
+    ViewData["Title"] = "Hayvan Kaydını Sil";
+}
+
+<h1 class="mb-4">@ViewData["Title"]</h1>
+<p><strong>@Model.Ad</strong> adlı evcil hayvanınızın kaydını silmek istiyor musunuz?</p>
+<p>Bu hayvana ait aşı kayıtları da silinecektir.</p>
+<form asp-action="Sil" asp-route-id="@Model.EvcilHayvanId" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <button class="btn btn-danger" type="submit">Kaydı Sil</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+</form>

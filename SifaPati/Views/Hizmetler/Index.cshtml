@@ -23,6 +23,7 @@ else
         <table class="table table-striped align-middle">
             <thead>
                 <tr>
+                    <th scope="col">Hizmet no</th>
                     <th scope="col">Hizmet adı</th>
                     <th scope="col" class="text-end">Süre (dakika)</th>
                     <th scope="col" class="text-end">Ücret</th>
@@ -36,6 +37,7 @@ else
                 @foreach (var hizmet in Model)
                 {
                     <tr>
+                        <td>@hizmet.HizmetId</td>
                         <th scope="row">@hizmet.HizmetAdi</th>
                         <td class="text-end">@hizmet.SureDakika</td>
                         <td class="text-end">@hizmet.Ucret.ToString("N2", CultureInfo.GetCultureInfo("tr-TR"))</td>

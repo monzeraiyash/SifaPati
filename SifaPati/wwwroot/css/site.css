@@ -30,7 +30,12 @@ body {
   text-align: start;
 }
 
-.hizmet-formu [data-valmsg-for] {
+.kayit-formu [data-valmsg-for] {
   display: block;
   min-height: 1.5em;
+}
+
+.muayene-notu {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }

@@ -1,0 +1,32 @@
+@model VeterinerEkleFormu
+@{
+    ViewData["Title"] = "Veteriner Ekle";
+}
+
+<h1 class="mb-4">Veteriner Ekle</h1>
+<div class="row">
+    <div class="col-md-7 col-lg-5">
+        <form asp-action="Ekle" method="post" class="kayit-formu">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="mb-3">
+                <label asp-for="AdSoyad" class="form-label"></label>
+                <input asp-for="AdSoyad" class="form-control" required />
+                <span asp-validation-for="AdSoyad" class="text-danger"></span>
+            </div>
+            <div class="mb-4">
+                <label asp-for="Eposta" class="form-label"></label>
+                <input asp-for="Eposta" type="email" class="form-control" aria-describedby="eposta-yardimi" required />
+                <div id="eposta-yardimi" class="form-text">Hekimin ŞifaPati'ye üye olurken kullandığı e-posta adresini girin.</div>
+                <span asp-validation-for="Eposta" class="text-danger"></span>
+            </div>
+            <partial name="_UzmanlikSecimi" model="Model" />
+            <partial name="_HizmetSecimi" model="Model" />
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,27 @@
+@page
+@model LoginWith2faModel
+@{
+    ViewData["Title"] = "İki adımlı doğrulama";
+}
+
+<h1>@ViewData["Title"]</h1>
+<p>Doğrulama uygulamanızda görünen kodu girin.</p>
+<form method="post" class="kayit-formu col-md-6" asp-route-returnUrl="@ViewData["DonusAdresi"]">
+    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+    <input asp-for="RememberMe" type="hidden" />
+    <div class="mb-3">
+        <label asp-for="Input.TwoFactorCode" class="form-label">Doğrulama kodu</label>
+        <input asp-for="Input.TwoFactorCode" class="form-control" autocomplete="one-time-code" />
+        <span asp-validation-for="Input.TwoFactorCode" class="text-danger"></span>
+    </div>
+    <div class="form-check mb-3">
+        <input asp-for="Input.RememberMachine" class="form-check-input" />
+        <label asp-for="Input.RememberMachine" class="form-check-label">Bu tarayıcıyı hatırla</label>
+    </div>
+    <button type="submit" class="btn btn-primary">Giriş Yap</button>
+</form>
+<p class="mt-3"><a id="recovery-code-login" asp-page="./LoginWithRecoveryCode" asp-route-returnUrl="@ViewData["DonusAdresi"]">Kurtarma koduyla giriş yap</a></p>
+
+@section Scripts {
+    <partial name="/Views/Shared/_ValidationScriptsPartial.cshtml" />
+}

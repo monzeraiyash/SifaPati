@@ -1,0 +1,20 @@
+@page
+@model LoginWithRecoveryCodeModel
+@{
+    ViewData["Title"] = "Kurtarma koduyla giriş";
+}
+
+<h1>@ViewData["Title"]</h1>
+<form method="post" class="kayit-formu col-md-6" asp-route-returnUrl="@ViewData["DonusAdresi"]">
+    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+    <div class="mb-3">
+        <label asp-for="Input.RecoveryCode" class="form-label">Kurtarma kodu</label>
+        <input asp-for="Input.RecoveryCode" class="form-control" autocomplete="off" />
+        <span asp-validation-for="Input.RecoveryCode" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Giriş Yap</button>
+</form>
+
+@section Scripts {
+    <partial name="/Views/Shared/_ValidationScriptsPartial.cshtml" />
+}

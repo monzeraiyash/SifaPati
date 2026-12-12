@@ -1,3 +1,6 @@
 ﻿@{
     Layout = "/Views/Shared/_Layout.cshtml";
+    // Başarısız bir denemeden sonra da kullanıcının istediği yerel sayfayı koru.
+    var donusAdresi = ViewContext.HttpContext.Request.Query["returnUrl"].ToString();
+    ViewData["DonusAdresi"] = Url.IsLocalUrl(donusAdresi) ? donusAdresi : Url.Content("~/");
 }

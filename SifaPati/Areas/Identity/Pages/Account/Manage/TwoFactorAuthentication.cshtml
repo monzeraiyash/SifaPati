@@ -1,0 +1,31 @@
+@page
+@using Microsoft.AspNetCore.Http.Features
+@model TwoFactorAuthenticationModel
+@{
+    ViewData["Title"] = "İki adımlı doğrulama";
+}
+
+<h2>@ViewData["Title"]</h2>
+<partial name="/Areas/Identity/Pages/Account/_StatusMessage.cshtml" model="Model.StatusMessage" />
+@if (HttpContext.Features.Get<ITrackingConsentFeature>()?.CanTrack == false)
+{
+    <p>İki adımlı doğrulamayı etkinleştirmek için önce çerez kullanımına izin verin.</p>
+}
+else
+{
+    @if (Model.Is2faEnabled)
+    {
+        <p>İki adımlı doğrulama etkin. Kalan kurtarma kodu sayısı: @Model.RecoveryCodesLeft</p>
+        <p><a asp-page="./GenerateRecoveryCodes">Yeni kurtarma kodları oluştur</a></p>
+        <p><a asp-page="./Disable2fa">İki adımlı doğrulamayı kapat</a></p>
+        @if (Model.IsMachineRemembered)
+        {
+            <form method="post" class="mb-3"><button type="submit" class="btn btn-primary">Bu tarayıcıyı unut</button></form>
+        }
+    }
+    <p><a asp-page="./EnableAuthenticator">Doğrulama uygulamasını kur</a></p>
+    @if (Model.HasAuthenticator)
+    {
+        <p><a asp-page="./ResetAuthenticator">Doğrulama anahtarını sıfırla</a></p>
+    }
+}

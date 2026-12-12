@@ -1,0 +1,24 @@
+@page
+@model EnableAuthenticatorModel
+@{
+    ViewData["Title"] = "Doğrulama uygulamasını kur";
+}
+
+<h2>@ViewData["Title"]</h2>
+<partial name="/Areas/Identity/Pages/Account/_StatusMessage.cshtml" model="Model.StatusMessage" />
+<p>Doğrulama uygulamanıza aşağıdaki kurulum anahtarını girin.</p>
+<p><kbd>@Model.SharedKey</kbd></p>
+<p>Ardından uygulamanın ürettiği doğrulama kodunu girin.</p>
+<form method="post" class="kayit-formu col-md-6">
+    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+    <div class="mb-3">
+        <label asp-for="Input.Code" class="form-label">Doğrulama kodu</label>
+        <input asp-for="Input.Code" class="form-control" autocomplete="one-time-code" />
+        <span asp-validation-for="Input.Code" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Doğrula</button>
+</form>
+
+@section Scripts {
+    <partial name="/Views/Shared/_ValidationScriptsPartial.cshtml" />
+}

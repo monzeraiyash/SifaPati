@@ -1,0 +1,111 @@
+@using System.Globalization
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model MusaitlikSayfasi
+@{
+    ViewData["Title"] = $"{Model.Takvim.AdSoyad} – Müsaitlik saatleri";
+    var gunAdlari = CultureInfo.GetCultureInfo("tr-TR").DateTimeFormat;
+    var gunler = Enum.GetValues<DayOfWeek>().OrderBy(g => g == DayOfWeek.Sunday ? 7 : (int)g)
+        .Select(g => new SelectListItem(gunAdlari.GetDayName(g), ((int)g).ToString()));
+    var yonetici = User.IsInRole("Admin");
+}
+
+<a asp-controller="Veterinerler" asp-action="Index">Veterinerler</a>
+<h1 class="mt-2 mb-4">@Model.Takvim.AdSoyad – Haftalık müsaitlik saatleri</h1>
+
+@if (Model.Takvim.Araliklar.Count == 0)
+{
+    <p>Bu hekim için henüz müsaitlik saati tanımlanmamış.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Gün</th>
+                    <th scope="col">Başlangıç</th>
+                    <th scope="col">Bitiş</th>
+                    @if (yonetici)
+                    {
+                        <th scope="col">İşlemler</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var aralik in Model.Takvim.Araliklar)
+                {
+                    <tr>
+                        <th scope="row">@gunAdlari.GetDayName(aralik.Gun)</th>
+                        <td>@aralik.Baslangic.ToString("HH:mm")</td>
+                        <td>@aralik.Bitis.ToString("HH:mm")</td>
+                        @if (yonetici)
+                        {
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <a class="btn btn-sm btn-outline-primary" asp-action="Duzenle"
+                                       asp-route-veterinerId="@Model.Takvim.VeterinerId" asp-route-aralikId="@aralik.VeterinerMusaitligiId">Düzenle</a>
+                                    <form method="post" asp-action="Sil" asp-route-veterinerId="@Model.Takvim.VeterinerId"
+                                          asp-route-aralikId="@aralik.VeterinerMusaitligiId" onsubmit="return confirm('Bu saat aralığı silinsin mi?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                    </form>
+                                </div>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (yonetici)
+{
+    <h2 class="h4 mt-4">@(Model.DuzenlenenId.HasValue ? "Saat aralığını düzenle" : "Saat aralığı ekle")</h2>
+    <form method="post" asp-action="Kaydet" asp-route-veterinerId="@Model.Takvim.VeterinerId"
+          asp-route-aralikId="@Model.DuzenlenenId">
+        <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+        <div class="row g-3 mb-3">
+            <div class="col-sm-4">
+                <label asp-for="Form.Gun" class="form-label"></label>
+                <select asp-for="Form.Gun" asp-items="gunler" class="form-select" required>
+                    <option value="">Gün seçin</option>
+                </select>
+                <span asp-validation-for="Form.Gun" class="text-danger"></span>
+            </div>
+            <div class="col-sm-3">
+                <label asp-for="Form.Baslangic" class="form-label"></label>
+                <input type="time" asp-for="Form.Baslangic" asp-format="{0:HH:mm}" class="form-control" required />
+                <span asp-validation-for="Form.Baslangic" class="text-danger"></span>
+            </div>
+            <div class="col-sm-3">
+                <label asp-for="Form.Bitis" class="form-label"></label>
+                <input type="time" asp-for="Form.Bitis" asp-format="{0:HH:mm}" class="form-control" required
+                       data-val-saatsirasi="Bitiş saati başlangıç saatinden sonra olmalıdır." />
+                <span asp-validation-for="Form.Bitis" class="text-danger"></span>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Kaydet</button>
+        @if (Model.DuzenlenenId.HasValue)
+        {
+            <a asp-action="Index" asp-route-veterinerId="@Model.Takvim.VeterinerId" class="btn btn-outline-secondary">Vazgeç</a>
+        }
+    </form>
+}
+
+@section Scripts {
+    @if (yonetici)
+    {
+        <partial name="_ValidationScriptsPartial" />
+        <script>
+            $.validator.addMethod("saatsirasi", function (deger, alan) {
+                const baslangic = alan.form.elements["Form.Baslangic"].valueAsNumber;
+                return Number.isNaN(baslangic) || !deger || alan.valueAsNumber > baslangic;
+            });
+            $.validator.unobtrusive.adapters.addBool("saatsirasi");
+            $("#Form_Baslangic, #Form_Bitis").on("input", function () {
+                const bitis = $("#Form_Bitis");
+                if (bitis.hasClass("input-validation-error")) bitis.valid();
+            });
+        </script>
+    }
+}

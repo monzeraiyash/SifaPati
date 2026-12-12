@@ -1,0 +1,20 @@
+@page
+@model ResendEmailConfirmationModel
+@{
+    ViewData["Title"] = "Onay e-postasını yeniden gönder";
+}
+
+<h1>@ViewData["Title"]</h1>
+<form method="post" class="kayit-formu col-md-6">
+    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+    <div class="mb-3">
+        <label asp-for="Input.Email" class="form-label">E-posta adresi</label>
+        <input asp-for="Input.Email" class="form-control" autocomplete="username" />
+        <span asp-validation-for="Input.Email" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Yeniden gönder</button>
+</form>
+
+@section Scripts {
+    <partial name="/Views/Shared/_ValidationScriptsPartial.cshtml" />
+}

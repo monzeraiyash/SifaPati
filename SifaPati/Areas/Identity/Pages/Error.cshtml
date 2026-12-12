@@ -1,0 +1,12 @@
+@page
+@model Microsoft.AspNetCore.Identity.UI.V5.Pages.Internal.ErrorModel
+@{
+    ViewData["Title"] = "Hata";
+}
+
+<h1>Hesap işlemi tamamlanamadı</h1>
+<p>Lütfen tekrar deneyin.</p>
+@if (Model.ShowRequestId)
+{
+    <p>İstek numarası <code>@Model.RequestId</code></p>
+}

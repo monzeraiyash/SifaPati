@@ -27,6 +27,28 @@
                             <a class="nav-link text-dark" asp-area="" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a>
                         </li>
                         <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Veterinerler" asp-action="Index">Veterinerler</a>
+                        </li>
+                        <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="KlinikSaatleri" asp-action="Index">Klinik saatleri</a></li>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="YonetimPaneli" asp-action="Index">Yönetim Paneli</a>
+                            </li>
+                        }
+                        @if (User.IsInRole(SifaPati.Data.UyeKullaniciYoneticisi.UyeRolu))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Hayvanlarim" asp-action="Index">Hayvanlarım</a>
+                            </li>
+                        }
+                        @if (User.IsInRole(SifaPati.Data.UyeKullaniciYoneticisi.UyeRolu) || User.IsInRole("Veteriner"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Randevularim" asp-action="Index">Randevularım</a>
+                            </li>
+                        }
+                        <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
                         </li>
                     </ul>

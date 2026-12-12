@@ -1,0 +1,47 @@
+@model RandevularimSayfasi
+@{
+    ViewData["Title"] = "Randevularım";
+}
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <h1 class="mb-0">Randevularım</h1>
+    @if (Model.HayvanRandevulari != null)
+    {
+        <a asp-action="Al" class="btn btn-primary">Randevu Al</a>
+    }
+</div>
+@if (TempData["Bildirim"] is string bildirim)
+{
+    <p class="alert alert-success" role="status">@bildirim</p>
+}
+@if (ViewData["Uyari"] is string uyari)
+{
+    <p class="alert alert-warning" role="alert">@uyari</p>
+}
+@if (Model.HekimRandevulari != null)
+{
+    <h2 class="h4">Hekim olarak randevularım</h2>
+    @if (Model.HekimRandevulari.Count == 0)
+    {
+        <p>Size atanmış randevu bulunmuyor.</p>
+    }
+    else
+    {
+        <partial name="_RandevuTablosu" model="new RandevuTablosu(Model.HekimRandevulari, RandevuTabloTuru.Hekim)" />
+    }
+}
+@if (Model.HayvanRandevulari != null)
+{
+    @if (Model.HekimRandevulari != null)
+    {
+        <h2 class="h4 mt-4">Hayvanlarımın randevuları</h2>
+    }
+    @if (Model.HayvanRandevulari.Count == 0)
+    {
+        <p>Henüz randevunuz bulunmuyor.</p>
+    }
+    else
+    {
+        <partial name="_RandevuTablosu" model="new RandevuTablosu(Model.HayvanRandevulari)" />
+    }
+}

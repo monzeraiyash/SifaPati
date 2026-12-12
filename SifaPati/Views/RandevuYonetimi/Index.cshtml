@@ -1,0 +1,22 @@
+@model IReadOnlyList<Randevu>
+@{
+    ViewData["Title"] = "Randevu Yönetimi";
+}
+
+<h1 class="mb-4">Randevu Yönetimi</h1>
+@if (TempData["Bildirim"] is string bildirim)
+{
+    <p class="alert alert-success" role="status">@bildirim</p>
+}
+@if (ViewData["Uyari"] is string uyari)
+{
+    <p class="alert alert-warning" role="alert">@uyari</p>
+}
+@if (Model.Count == 0)
+{
+    <p>Henüz yönetebileceğiniz bir randevu bulunmuyor.</p>
+}
+else
+{
+    <partial name="_RandevuTablosu" model="new RandevuTablosu(Model, RandevuTabloTuru.Yonetici)" />
+}

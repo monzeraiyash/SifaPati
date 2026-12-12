@@ -1,0 +1,15 @@
+@model VeterinerFormu
+
+<fieldset class="mb-4">
+    <legend class="col-form-label pt-0">Uzmanlık alanları</legend>
+    @foreach (var alan in Model.UzmanlikSecenekleri)
+    {
+        <div class="form-check">
+            <input class="form-check-input" id="uzmanlik-@alan.UzmanlikAlaniId" type="checkbox"
+                   name="@nameof(Model.SecilenUzmanliklar)" value="@alan.UzmanlikAlaniId"
+                   checked="@Model.SecilenUzmanliklar.Contains(alan.UzmanlikAlaniId)" />
+            <label class="form-check-label" for="uzmanlik-@alan.UzmanlikAlaniId">@alan.UzmanlikAdi</label>
+        </div>
+    }
+    <span asp-validation-for="SecilenUzmanliklar" class="text-danger"></span>
+</fieldset>

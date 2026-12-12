@@ -1,0 +1,115 @@
+@using System.Globalization
+@using SifaPati.Services
+@model RandevuAramaSayfasi
+@{
+    var mevcut = Model.Duzenlenen;
+    ViewData["Title"] = mevcut == null ? "Randevu Al" : "Randevuyu Düzenle";
+    var secim = Model.Secim;
+    var kultur = CultureInfo.GetCultureInfo("tr-TR");
+    var tarih = secim.Tarih?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    var hizmet = Model.Hizmetler.Find(h => h.HizmetId == secim.HizmetId);
+}
+
+<a asp-action="Index">Randevularım</a>
+<h1 class="mt-2 mb-4">@ViewData["Title"]</h1>
+@if (mevcut != null)
+{
+    <p>Mevcut randevu: @mevcut.Tarih.ToString("dd.MM.yyyy") · @mevcut.Baslangic.ToString("HH:mm") · @mevcut.HizmetAdi.
+        Kaydettiğiniz randevu yeniden onaya gönderilir.</p>
+}
+<div asp-validation-summary="All" class="text-danger" role="alert"></div>
+@if (Model.Hayvanlar.Count == 0)
+{
+    <p>Randevu almak için önce evcil hayvanınızı kaydedin.</p>
+    <a asp-controller="Hayvanlarim" asp-action="Ekle" class="btn btn-primary">Hayvan Ekle</a>
+}
+else if (Model.Hizmetler.Count == 0)
+{
+    <p>Klinikte henüz kayıtlı hizmet bulunmuyor.</p>
+}
+else
+{
+    <form id="randevu-aramasi" method="get" asp-action="@(mevcut == null ? "Al" : "Duzenle")" asp-route-id="@mevcut?.RandevuId" class="row g-3 align-items-end mb-4">
+        <div class="col-md-3">
+            <label for="hayvan" class="form-label">Evcil hayvan</label>
+            <select id="hayvan" name="hayvanId" class="form-select" required>
+                <option value="">Hayvan seçin</option>
+                @foreach (var h in Model.Hayvanlar)
+                {
+                    <option value="@h.EvcilHayvanId" selected="@(secim.HayvanId == h.EvcilHayvanId)">@h.Ad</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label for="hizmet" class="form-label">Hizmet</label>
+            <select id="hizmet" name="hizmetId" class="form-select" required>
+                <option value="">Hizmet seçin</option>
+                @foreach (var h in Model.Hizmetler)
+                {
+                    <option value="@h.HizmetId" selected="@(secim.HizmetId == h.HizmetId)">@h.HizmetAdi</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label for="tarih" class="form-label">Tarih</label>
+            <input id="tarih" type="date" name="tarih" value="@tarih" required class="form-control"
+                   min="@RandevuService.Bugun.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
+        </div>
+        <div class="col-md-auto">
+            <button type="submit" class="btn btn-outline-primary">Uygun saatleri göster</button>
+        </div>
+    </form>
+}
+
+@if (Model.Arandi && hizmet != null)
+{
+    var hayvan = Model.Hayvanlar.Single(h => h.EvcilHayvanId == secim.HayvanId);
+    <section id="uygun-saatler">
+        <h2 class="h4">Uygun başlangıç saatleri</h2>
+        <p>@hayvan.Ad · @secim.Tarih?.ToString("dd.MM.yyyy", kultur) · @hizmet.HizmetAdi · @hizmet.SureDakika dk. · @hizmet.Ucret.ToString("C2", kultur)</p>
+        @if (Model.Saatler.Count == 0)
+        {
+            <p>Seçtiğiniz gün ve hizmet için uygun randevu saati bulunmuyor.</p>
+        }
+        @foreach (var aralik in Model.Saatler)
+        {
+            var ilk = aralik.IlkBaslangic.ToString("HH:mm");
+            var son = aralik.SonBaslangic.ToString("HH:mm");
+            var alanId = $"saat-{aralik.VeterinerId}-{aralik.IlkBaslangic:HHmm}";
+            var secilenSaat = mevcut != null && mevcut.Tarih == secim.Tarih && mevcut.VeterinerId == aralik.VeterinerId
+                && mevcut.Baslangic >= aralik.IlkBaslangic && mevcut.Baslangic <= aralik.SonBaslangic
+                ? mevcut.Baslangic.ToString("HH:mm") : ilk;
+            <form asp-action="@(mevcut == null ? "Kaydet" : "Guncelle")" asp-route-id="@mevcut?.RandevuId" method="post" class="border rounded p-3 mb-2 d-flex flex-wrap align-items-end gap-3">
+                @if (mevcut != null)
+                {
+                    <input type="hidden" name="surum" value="@mevcut.Surum" />
+                }
+                <input type="hidden" name="HayvanId" value="@secim.HayvanId" />
+                <input type="hidden" name="HizmetId" value="@hizmet.HizmetId" />
+                <input type="hidden" name="Tarih" value="@tarih" />
+                <input type="hidden" name="VeterinerId" value="@aralik.VeterinerId" />
+                <input type="hidden" name="GosterilenSure" value="@hizmet.SureDakika" />
+                <input type="hidden" name="GosterilenUcret" value="@hizmet.Ucret.ToString(CultureInfo.CurrentCulture)" />
+                <div class="me-auto">
+                    <strong>@aralik.HekimAdi</strong>
+                    <div>@(ilk == son ? ilk : $"{ilk} – {son}")</div>
+                </div>
+                <div>
+                    <label class="form-label" for="@alanId">Başlangıç saati</label>
+                    <input type="time" class="form-control" id="@alanId" name="Saat" value="@secilenSaat" min="@ilk" max="@son" required />
+                </div>
+                <button type="submit" class="btn btn-primary">@(mevcut == null ? "Randevu Al" : "Değişiklikleri kaydet")</button>
+            </form>
+        }
+    </section>
+}
+
+@section Scripts {
+    <script>
+        const arama = document.getElementById("randevu-aramasi");
+        const saatler = document.getElementById("uygun-saatler");
+        if (arama && saatler) {
+            arama.addEventListener("input", () => { saatler.hidden = true; });
+        }
+    </script>
+}

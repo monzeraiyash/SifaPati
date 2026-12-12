@@ -1,0 +1,17 @@
+@page
+@model LogoutModel
+@{
+    ViewData["Title"] = "Çıkış Yap";
+}
+
+<h1>@ViewData["Title"]</h1>
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <form method="post" asp-route-returnUrl="@Url.Content("~/")">
+        <button type="submit" class="btn btn-primary">Çıkış Yap</button>
+    </form>
+}
+else
+{
+    <p>Oturumunuz kapatıldı.</p>
+}

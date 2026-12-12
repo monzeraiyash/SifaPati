@@ -1,0 +1,43 @@
+@page
+@model LoginModel
+@{
+    ViewData["Title"] = "Giriş Yap";
+}
+
+<h1>Giriş Yap</h1>
+<form id="account" method="post" asp-route-returnUrl="@ViewData["DonusAdresi"]" class="kayit-formu col-md-6 col-lg-5">
+    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+    <div class="mb-3">
+        <label asp-for="Input.Email" class="form-label">E-posta adresi</label>
+        <input asp-for="Input.Email" class="form-control" autocomplete="username" />
+        <span asp-validation-for="Input.Email" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.Password" class="form-label">Parola</label>
+        <input asp-for="Input.Password" class="form-control" autocomplete="current-password" />
+        <span asp-validation-for="Input.Password" class="text-danger"></span>
+    </div>
+    <div class="form-check mb-3">
+        <input asp-for="Input.RememberMe" class="form-check-input" />
+        <label asp-for="Input.RememberMe" class="form-check-label">Beni hatırla</label>
+    </div>
+    <button id="login-submit" type="submit" class="btn btn-primary">Giriş Yap</button>
+</form>
+<ul class="list-unstyled mt-3">
+    <li><a id="forgot-password" asp-page="./ForgotPassword">Parolamı unuttum</a></li>
+    <li><a asp-page="./Register" asp-route-returnUrl="@ViewData["DonusAdresi"]">Yeni hesap oluştur</a></li>
+    <li><a id="resend-confirmation" asp-page="./ResendEmailConfirmation">Onay e-postasını yeniden gönder</a></li>
+</ul>
+@if (Model.ExternalLogins is { Count: > 0 })
+{
+    <form asp-page="./ExternalLogin" asp-route-returnUrl="@ViewData["DonusAdresi"]" method="post">
+        @foreach (var saglayici in Model.ExternalLogins)
+        {
+            <button class="btn btn-outline-primary" type="submit" name="provider" value="@saglayici.Name">@saglayici.DisplayName ile devam et</button>
+        }
+    </form>
+}
+
+@section Scripts {
+    <partial name="/Views/Shared/_ValidationScriptsPartial.cshtml" />
+}

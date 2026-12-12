@@ -1,0 +1,102 @@
+@using System.Globalization
+@using SifaPati.Services
+@model AsiKayitlariSayfasi
+@{
+    ViewData["Title"] = $"{Model.Hayvan.Ad} – Aşı kayıtları";
+    var hayvanId = Model.Hayvan.EvcilHayvanId;
+    var kultur = CultureInfo.GetCultureInfo("tr-TR");
+}
+
+<a asp-controller="Hayvanlarim" asp-action="Index">Hayvanlarım</a>
+<h1 class="mt-2 mb-4">@ViewData["Title"]</h1>
+
+@if (Model.Hayvan.AsiKayitlari.Count == 0)
+{
+    <p>Bu hayvan için henüz aşı kaydı bulunmuyor.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Aşı adı</th>
+                    <th scope="col">Yapıldığı tarih</th>
+                    <th scope="col">Sonraki doz tarihi</th>
+                    <th scope="col" class="text-end">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var kayit in Model.Hayvan.AsiKayitlari)
+                {
+                    <tr>
+                        <th scope="row">@kayit.AsiAdi</th>
+                        <td>@kayit.YapildigiTarih.ToString("dd.MM.yyyy", kultur)</td>
+                        <td>@kayit.SonrakiDozTarihi.ToString("dd.MM.yyyy", kultur)</td>
+                        <td>
+                            <div class="d-flex justify-content-end gap-2">
+                                <a class="btn btn-sm btn-outline-primary" asp-action="Duzenle"
+                                   asp-route-hayvanId="@hayvanId" asp-route-kayitId="@kayit.AsiKaydiId">Düzenle</a>
+                                <form method="post" asp-action="Sil" asp-route-hayvanId="@hayvanId" asp-route-kayitId="@kayit.AsiKaydiId"
+                                      onsubmit="return confirm('Bu aşı kaydı silinsin mi?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<details id="yaklasan-dozlar" class="mb-3" data-url="@Url.RouteUrl("HayvanAsiTakvimi", new { hayvanId })">
+    <summary>Yaklaşan dozlar</summary>
+    <p class="mt-2" role="status"></p>
+    <ul></ul>
+</details>
+
+<h2 class="h4 mt-4">@(Model.DuzenlenenId.HasValue ? "Aşı kaydını düzenle" : "Aşı kaydı ekle")</h2>
+<form method="post" asp-action="Kaydet" asp-route-hayvanId="@hayvanId" asp-route-kayitId="@Model.DuzenlenenId">
+    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+    <div class="row g-3 mb-3">
+        <div class="col-md-5">
+            <label asp-for="Form.AsiAdi" class="form-label"></label>
+            <input asp-for="Form.AsiAdi" class="form-control" required />
+            <span asp-validation-for="Form.AsiAdi" class="text-danger"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="Form.YapildigiTarih" class="form-label"></label>
+            <input asp-for="Form.YapildigiTarih" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" required
+                   max="@KlinikSaati.Bugun.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" data-msg-max="Aşının yapıldığı tarih gelecekte olamaz." />
+            <span asp-validation-for="Form.YapildigiTarih" class="text-danger"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="Form.SonrakiDozTarihi" class="form-label"></label>
+            <input asp-for="Form.SonrakiDozTarihi" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" required
+                   data-val-sonrakidoz="Sonraki doz tarihi aşının yapıldığı tarihten sonra olmalıdır." />
+            <span asp-validation-for="Form.SonrakiDozTarihi" class="text-danger"></span>
+        </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    @if (Model.DuzenlenenId.HasValue)
+    {
+        <a asp-action="Index" asp-route-hayvanId="@hayvanId" class="btn btn-outline-secondary">Vazgeç</a>
+    }
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/asi-takvimi.js" asp-append-version="true"></script>
+    <script>
+        $.validator.addMethod("sonrakidoz", function (deger, alan) {
+            const uygulama = alan.form.elements["Form.YapildigiTarih"].valueAsNumber;
+            return !deger || Number.isNaN(uygulama) || alan.valueAsNumber > uygulama;
+        });
+        $.validator.unobtrusive.adapters.addBool("sonrakidoz");
+        $("#Form_YapildigiTarih, #Form_SonrakiDozTarihi").on("input", function () {
+            const sonrakiDoz = $("#Form_SonrakiDozTarihi");
+            if (sonrakiDoz.hasClass("input-validation-error")) sonrakiDoz.valid();
+        });
+    </script>
+}

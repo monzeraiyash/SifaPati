@@ -1,0 +1,15 @@
+@page
+@model ShowRecoveryCodesModel
+@{
+    ViewData["Title"] = "Kurtarma kodları";
+}
+
+<h2>@ViewData["Title"]</h2>
+<partial name="/Areas/Identity/Pages/Account/_StatusMessage.cshtml" model="Model.StatusMessage" />
+<p>Bu tek kullanımlık kodları güvenli bir yerde saklayın.</p>
+<ul>
+    @foreach (var kod in Model.RecoveryCodes ?? [])
+    {
+        <li><code>@kod</code></li>
+    }
+</ul>

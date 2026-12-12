@@ -1,0 +1,9 @@
+@page
+@model ConfirmEmailModel
+@{
+    ViewData["Title"] = "E-posta onayı";
+}
+
+<h1>@ViewData["Title"]</h1>
+<partial name="/Areas/Identity/Pages/Account/_StatusMessage.cshtml" model="Model.StatusMessage" />
+<a asp-page="./Login" asp-route-returnUrl="@ViewData["DonusAdresi"]">Giriş yap</a>

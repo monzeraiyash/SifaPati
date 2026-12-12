@@ -1,0 +1,12 @@
+@page
+@model PersonalDataModel
+@{
+    ViewData["Title"] = "Kişisel veriler";
+}
+
+<h2>@ViewData["Title"]</h2>
+<p>Hesap verilerinizin bir kopyasını indirebilir veya hesabınızı silebilirsiniz.</p>
+<form method="post" asp-page="./DownloadPersonalData" class="mb-3">
+    <button type="submit" class="btn btn-primary">Verilerimi indir</button>
+</form>
+<a asp-page="./DeletePersonalData" class="btn btn-outline-danger">Hesabımı sil</a>

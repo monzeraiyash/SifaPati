@@ -77,8 +77,16 @@ namespace SifaPati.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> SilOnayla([FromRoute] int id, CancellationToken iptalBelirteci)
         {
-            var silindi = await hizmetService.SilAsync(id, iptalBelirteci);
-            if (!silindi) return NotFound();
+            try
+            {
+                if (!await hizmetService.SilAsync(id, iptalBelirteci)) return NotFound();
+            }
+            catch (Microsoft.Data.SqlClient.SqlException hata) when (hata.Number == 547)
+            {
+                Response.StatusCode = StatusCodes.Status409Conflict;
+                ModelState.AddModelError(string.Empty, "Randevu kaydı bulunan bir hizmet silinemez.");
+                return await Sil(id, iptalBelirteci);
+            }
             return RedirectToAction(nameof(Index));
         }
     }
