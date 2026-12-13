@@ -112,7 +112,7 @@ namespace SifaPati.Services
         {
             var simdi = KlinikSaati.Simdi;
             var bugun = DateOnly.FromDateTime(simdi);
-            if (tarih < bugun || sure < 1 || sure >= 24 * 60) return [];
+            if (tarih < bugun || sure < 1 || sure > Hizmet.EnUzunSureDakika) return [];
             var ilkDakika = tarih == bugun ? simdi.Hour * 60 + simdi.Minute + 1 : 0;
 
             var hekimler = veritabani.Veterinerler.Where(v => v.VeterinerHizmetleri.Any(h => h.HizmetId == hizmetId));
@@ -199,7 +199,7 @@ namespace SifaPati.Services
             var araliklar = await SaatleriHesaplaAsync(hayvanId, hizmetId, veterinerId, tarih, hizmet.SureDakika, iptal, duzenlenenId);
             if (!araliklar.Any(a => a.IlkBaslangic <= saat && saat <= a.SonBaslangic))
             {
-                if (Dakika(saat) + hizmet.SureDakika >= 24 * 60)
+                if (hizmet.SureDakika > Hizmet.EnUzunSureDakika - Dakika(saat))
                     return "Hizmet bu günün çalışma saatlerine sığmıyor.";
                 var bitis = saat.AddMinutes(hizmet.SureDakika);
                 var cakisanlar = veritabani.Randevular.Where(r => r.RandevuId != duzenlenenId && r.Tarih == tarih && r.Durum != RandevuDurumu.Reddedildi

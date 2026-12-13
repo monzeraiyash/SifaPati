@@ -9,11 +9,11 @@
     <div class="row g-3 mb-3">
         <div class="col-sm-4">
             <label asp-for="Acilis" class="form-label"></label>
-            <input type="time" asp-for="Acilis" asp-format="{0:HH:mm}" class="form-control" />
+            <input type="time" asp-for="Acilis" asp-format="{0:HH:mm}" min="00:00" class="form-control" />
         </div>
         <div class="col-sm-4">
             <label asp-for="Kapanis" class="form-label"></label>
-            <input type="time" asp-for="Kapanis" asp-format="{0:HH:mm}" class="form-control" />
+            <input type="time" asp-for="Kapanis" asp-format="{0:HH:mm}" min="00:00" class="form-control" />
         </div>
     </div>
     <button class="btn btn-primary" type="submit">Kaydet</button>
@@ -24,10 +24,16 @@
         const acilis = document.getElementById("Acilis");
         const kapanis = document.getElementById("Kapanis");
         function saatleriDogrula() {
-            acilis.required = Boolean(kapanis.value);
-            kapanis.required = Boolean(acilis.value);
-            kapanis.setCustomValidity(acilis.value && kapanis.value && kapanis.value <= acilis.value
-                ? "Kapanış saati açılıştan sonra olmalıdır." : "");
+            for (const alan of [acilis, kapanis]) {
+                alan.required = Boolean(acilis.value || kapanis.value);
+                alan.setCustomValidity("");
+                if (alan.validity.badInput || alan.validity.stepMismatch)
+                    alan.setCustomValidity("Saatleri saat ve dakika olarak girin.");
+                else if (alan.validity.valueMissing)
+                    alan.setCustomValidity("Açılış ve kapanış saatlerini birlikte girin.");
+            }
+            if (kapanis.valueAsNumber <= acilis.valueAsNumber)
+                kapanis.setCustomValidity("Kapanış saati açılıştan sonra olmalıdır.");
         }
         acilis.form.addEventListener("input", saatleriDogrula);
         saatleriDogrula();

@@ -74,13 +74,16 @@ else
             </div>
             <div class="col-sm-3">
                 <label asp-for="Form.Baslangic" class="form-label"></label>
-                <input type="time" asp-for="Form.Baslangic" asp-format="{0:HH:mm}" class="form-control" required />
+                <input type="time" asp-for="Form.Baslangic" asp-format="{0:HH:mm}" class="form-control" required
+                       data-val-tamdakika="Saatleri saat ve dakika olarak girin." />
                 <span asp-validation-for="Form.Baslangic" class="text-danger"></span>
             </div>
             <div class="col-sm-3">
                 <label asp-for="Form.Bitis" class="form-label"></label>
                 <input type="time" asp-for="Form.Bitis" asp-format="{0:HH:mm}" class="form-control" required
-                       data-val-saatsirasi="Bitiş saati başlangıç saatinden sonra olmalıdır." />
+                       data-val-tamdakika="Saatleri saat ve dakika olarak girin."
+                       data-val-saatsirasi="Bitiş saati başlangıç saatinden sonra olmalıdır."
+                       data-val-cakisma="Bu saatler hekimin aynı günkü başka bir müsaitlik aralığıyla çakışıyor." />
                 <span asp-validation-for="Form.Bitis" class="text-danger"></span>
             </div>
         </div>
@@ -95,14 +98,35 @@ else
 @section Scripts {
     @if (yonetici)
     {
+        var digerAraliklar = Model.Takvim.Araliklar
+            .Where(a => a.VeterinerMusaitligiId != Model.DuzenlenenId)
+            .Select(a => new
+            {
+                gun = (int)a.Gun,
+                baslangic = a.Baslangic.ToTimeSpan().TotalMilliseconds,
+                bitis = a.Bitis.ToTimeSpan().TotalMilliseconds
+            });
         <partial name="_ValidationScriptsPartial" />
         <script>
+            const digerAraliklar = @Json.Serialize(digerAraliklar);
+            $.validator.addMethod("tamdakika", function (deger, alan) {
+                return !deger || alan.valueAsNumber % 60000 === 0;
+            });
             $.validator.addMethod("saatsirasi", function (deger, alan) {
                 const baslangic = alan.form.elements["Form.Baslangic"].valueAsNumber;
                 return Number.isNaN(baslangic) || !deger || alan.valueAsNumber > baslangic;
             });
+            $.validator.addMethod("cakisma", function (deger, alan) {
+                const gun = alan.form.elements["Form.Gun"].value;
+                const baslangic = alan.form.elements["Form.Baslangic"].valueAsNumber;
+                const bitis = alan.valueAsNumber;
+                return !gun || !digerAraliklar.some(a =>
+                    a.gun === Number(gun) && a.baslangic < bitis && baslangic < a.bitis);
+            });
+            $.validator.unobtrusive.adapters.addBool("tamdakika");
             $.validator.unobtrusive.adapters.addBool("saatsirasi");
-            $("#Form_Baslangic, #Form_Bitis").on("input", function () {
+            $.validator.unobtrusive.adapters.addBool("cakisma");
+            $("#Form_Gun, #Form_Baslangic, #Form_Bitis").on("input", function () {
                 const bitis = $("#Form_Bitis");
                 if (bitis.hasClass("input-validation-error")) bitis.valid();
             });

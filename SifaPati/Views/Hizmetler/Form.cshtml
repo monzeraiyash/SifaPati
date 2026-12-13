@@ -16,7 +16,10 @@
             </div>
             <div class="mb-3">
                 <label asp-for="SureDakika" class="form-label"></label>
-                <input asp-for="SureDakika" type="number" min="1" step="1" class="form-control" required />
+                <input asp-for="SureDakika" type="number" min="1" max="@Hizmet.EnUzunSureDakika" step="1" class="form-control" required
+                       data-msg-min="Süre en az 1 dakika olmalıdır."
+                       data-msg-max="Süre en fazla @Hizmet.EnUzunSureDakika dakika olmalıdır."
+                       data-msg-number="Süreyi tam dakika olarak girin." data-msg-step="Süreyi tam dakika olarak girin." />
                 <span asp-validation-for="SureDakika" class="text-danger"></span>
             </div>
             <div class="mb-4">
@@ -32,4 +35,9 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(".kayit-formu").on("input", "input.input-validation-error", function () {
+            $(this).valid();
+        });
+    </script>
 }

@@ -12,7 +12,7 @@ namespace SifaPati.Models
 
         [Display(Name = "Süre (dakika)")]
         [Required(ErrorMessage = "Hizmet süresini girin.")]
-        [Range(1, int.MaxValue, ErrorMessage = "Süre en az 1 dakika olmalıdır.")]
+        [Range(1, Hizmet.EnUzunSureDakika, ErrorMessage = "Süre {1} ile {2} dakika arasında olmalıdır.")]
         public int? SureDakika { get; set; }
 
         [Display(Name = "Ücret")]

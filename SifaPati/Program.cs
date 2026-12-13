@@ -41,7 +41,13 @@ builder.Services.AddMcpServer()
     .WithTools<UygunSaatlerAraci>()
     .WithTools<RandevuOlusturAraci>();
 builder.Services.AddControllersWithViews(ayarlar =>
-    ayarlar.ModelMetadataDetailsProviders.Add(new HesapDogrulamaMetinleri()));
+{
+    ayarlar.ModelMetadataDetailsProviders.Add(new HesapDogrulamaMetinleri());
+    var mesajlar = ayarlar.ModelBindingMessageProvider;
+    mesajlar.SetAttemptedValueIsInvalidAccessor((_, alan) => $"{alan} alanına geçerli bir değer girin.");
+    mesajlar.SetNonPropertyAttemptedValueIsInvalidAccessor(_ => "Geçerli bir değer girin.");
+    mesajlar.SetValueIsInvalidAccessor(_ => "Geçerli bir değer seçin.");
+});
 builder.Services.AddRazorPages(ayarlar =>
 {
     ayarlar.Conventions.AddAreaFolderApplicationModelConvention("Identity", "/Account",
