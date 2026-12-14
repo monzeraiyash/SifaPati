@@ -1,5 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using SifaPati.Services;
 
 namespace SifaPati.Models
 {
@@ -24,6 +26,11 @@ namespace SifaPati.Models
         [Required(ErrorMessage = "Doğum tarihini girin.")]
         public DateOnly? DogumTarihi { get; set; }
 
+        [BindNever]
+        public DateOnly? IlkAsiTarihi { get; set; }
+
+        public const string IlkAsiHatasi = "Doğum tarihi ilk aşı tarihinden sonra olamaz.";
+
         [Display(Name = "Ağırlık (kg)")]
         [Required(ErrorMessage = "Hayvanın ağırlığını girin.")]
         [RegularExpression(@"(?=.*[1-9])[0-9]{1,7}([,.][0-9]{1,3})?",
@@ -34,7 +41,7 @@ namespace SifaPati.Models
 
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
-            if (DogumTarihi > DateOnly.FromDateTime(DateTime.Today))
+            if (DogumTarihi > KlinikSaati.Bugun)
                 yield return new ValidationResult("Doğum tarihi gelecekte olamaz.", [nameof(DogumTarihi)]);
         }
     }

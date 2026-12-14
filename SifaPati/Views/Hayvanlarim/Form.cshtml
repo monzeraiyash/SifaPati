@@ -1,6 +1,11 @@
+@using System.Globalization
+@using SifaPati.Services
 @model EvcilHayvanFormu
 @{
     ViewData["Title"] = ViewContext.RouteData.Values["action"]?.ToString() == "Ekle" ? "Hayvan Ekle" : "Hayvanı Düzenle";
+    var bugun = KlinikSaati.Bugun;
+    var sonTarih = Model.IlkAsiTarihi is DateOnly ilkAsi && ilkAsi < bugun ? ilkAsi : bugun;
+    var tarihHatasi = sonTarih < bugun ? EvcilHayvanFormu.IlkAsiHatasi : "Doğum tarihi gelecekte olamaz.";
 }
 
 <h1 class="mb-4">@ViewData["Title"]</h1>
@@ -25,7 +30,7 @@
             <div class="mb-3">
                 <label asp-for="DogumTarihi" class="form-label"></label>
                 <input asp-for="DogumTarihi" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" required
-                       max="@DateTime.Today.ToString("yyyy-MM-dd")" data-msg-max="Doğum tarihi gelecekte olamaz." />
+                       max="@sonTarih.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" data-msg-max="@tarihHatasi" />
                 <span asp-validation-for="DogumTarihi" class="text-danger"></span>
             </div>
             <div class="mb-4">
@@ -41,4 +46,9 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(".kayit-formu").on("input", "input.input-validation-error", function () {
+            $(this).valid();
+        });
+    </script>
 }

@@ -49,23 +49,29 @@ namespace SifaPati.Services
                 return (true, "Sonraki doz tarihi aşının yapıldığı tarihten sonra olmalıdır.");
 
             var ad = asiAdi.Trim();
+            // Kayıt tamamlanana kadar doğum tarihi başka bir işlemde değişmemeli.
+            await using var islem = await veritabani.Database.BeginTransactionAsync(IsolationLevel.RepeatableRead, iptal);
             var hayvan = SahibinHayvani(sahipId, hayvanId);
+            var dogumTarihi = await hayvan.Select(h => (DateOnly?)h.DogumTarihi).SingleOrDefaultAsync(iptal);
+            if (dogumTarihi == null) return (false, null);
+            if (yapildigiTarih < dogumTarihi) return (true, AsiKaydiFormu.DogumTarihiHatasi);
+
             if (kayitId.HasValue)
             {
                 var satir = await hayvan.SelectMany(h => h.AsiKayitlari).Where(a => a.AsiKaydiId == kayitId.Value)
                     .ExecuteUpdateAsync(alanlar => alanlar.SetProperty(a => a.AsiAdi, ad)
                         .SetProperty(a => a.YapildigiTarih, yapildigiTarih)
                         .SetProperty(a => a.SonrakiDozTarihi, sonrakiDozTarihi), iptal);
-                return (satir == 1, null);
+                if (satir == 0) return (false, null);
             }
-
-            await using var islem = await veritabani.Database.BeginTransactionAsync(IsolationLevel.RepeatableRead, iptal);
-            if (!await hayvan.AnyAsync(iptal)) return (false, null);
-            veritabani.AsiKayitlari.Add(new AsiKaydi
+            else
             {
-                EvcilHayvanId = hayvanId, AsiAdi = ad, YapildigiTarih = yapildigiTarih, SonrakiDozTarihi = sonrakiDozTarihi
-            });
-            await veritabani.SaveChangesAsync(iptal);
+                veritabani.AsiKayitlari.Add(new AsiKaydi
+                {
+                    EvcilHayvanId = hayvanId, AsiAdi = ad, YapildigiTarih = yapildigiTarih, SonrakiDozTarihi = sonrakiDozTarihi
+                });
+                await veritabani.SaveChangesAsync(iptal);
+            }
             await islem.CommitAsync(iptal);
             return (true, null);
         }

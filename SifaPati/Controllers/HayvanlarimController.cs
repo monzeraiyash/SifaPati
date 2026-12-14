@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -32,26 +31,21 @@ namespace SifaPati.Controllers
         [HttpGet]
         public async Task<IActionResult> Duzenle([FromRoute] int id, CancellationToken iptal)
         {
-            var hayvan = await hayvanlar.GetirAsync(SahipId, id, iptal);
-            if (hayvan == null) return NotFound();
-            return View("Form", new EvcilHayvanFormu
-            {
-                Ad = hayvan.Ad, Tur = hayvan.Tur, Irk = hayvan.Irk,
-                DogumTarihi = hayvan.DogumTarihi,
-                Kilo = hayvan.Kilo.ToString("0.###", CultureInfo.GetCultureInfo("tr-TR"))
-            });
+            var form = await hayvanlar.DuzenlemeFormunuGetirAsync(SahipId, id, iptal);
+            return form == null ? NotFound() : View("Form", form);
         }
 
         [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> Duzenle([FromRoute] int id, EvcilHayvanFormu form, CancellationToken iptal)
         {
-            if (!ModelState.IsValid)
+            if (ModelState.IsValid)
             {
-                if (await hayvanlar.GetirAsync(SahipId, id, iptal) == null) return NotFound();
-                return View("Form", form);
+                var sonuc = await hayvanlar.GuncelleAsync(SahipId, id, form, iptal);
+                if (!sonuc.Bulundu) return NotFound();
+                if (sonuc.Hata == null) return RedirectToAction(nameof(Index));
+                ModelState.AddModelError(nameof(form.DogumTarihi), sonuc.Hata);
             }
-            if (!await hayvanlar.GuncelleAsync(SahipId, id, form, iptal)) return NotFound();
-            return RedirectToAction(nameof(Index));
+            return await Duzenle(id, iptal);
         }
 
         [HttpGet]

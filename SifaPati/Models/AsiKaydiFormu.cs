@@ -4,6 +4,8 @@ namespace SifaPati.Models
 {
     public class AsiKaydiFormu
     {
+        public const string DogumTarihiHatasi = "Aşının yapıldığı tarih hayvanın doğum tarihinden önce olamaz.";
+
         [Display(Name = "Aşı adı")]
         [Required(ErrorMessage = "Aşı adını girin.")]
         [RegularExpression(@".*\S.*", ErrorMessage = "Aşı adını girin.")]

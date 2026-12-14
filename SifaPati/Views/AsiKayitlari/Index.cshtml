@@ -68,6 +68,7 @@ else
         <div class="col-md-3">
             <label asp-for="Form.YapildigiTarih" class="form-label"></label>
             <input asp-for="Form.YapildigiTarih" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" required
+                   min="@Model.Hayvan.DogumTarihi.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" data-msg-min="@AsiKaydiFormu.DogumTarihiHatasi"
                    max="@KlinikSaati.Bugun.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" data-msg-max="Aşının yapıldığı tarih gelecekte olamaz." />
             <span asp-validation-for="Form.YapildigiTarih" class="text-danger"></span>
         </div>
@@ -94,9 +95,13 @@ else
             return !deger || Number.isNaN(uygulama) || alan.valueAsNumber > uygulama;
         });
         $.validator.unobtrusive.adapters.addBool("sonrakidoz");
-        $("#Form_YapildigiTarih, #Form_SonrakiDozTarihi").on("input", function () {
+        $("#Form_YapildigiTarih").on("input", function () {
+            if ($(this).hasClass("input-validation-error")) $(this).valid();
             const sonrakiDoz = $("#Form_SonrakiDozTarihi");
             if (sonrakiDoz.hasClass("input-validation-error")) sonrakiDoz.valid();
+        });
+        $("#Form_SonrakiDozTarihi, #Form_AsiAdi").on("input", function () {
+            if ($(this).hasClass("input-validation-error")) $(this).valid();
         });
     </script>
 }
