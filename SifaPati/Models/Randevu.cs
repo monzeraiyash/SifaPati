@@ -10,7 +10,7 @@ namespace SifaPati.Models
         [Display(Name = "Tamamlandı")] Tamamlandi
     }
 
-    public enum RandevuKararSonucu { Kaydedildi, Bulunamadi, DahaOnceKararVerildi }
+    public enum RandevuIslemSonucu { Kaydedildi, Bulunamadi, DurumUyusmazligi }
 
     public class Randevu
     {

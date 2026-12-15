@@ -24,20 +24,21 @@ namespace SifaPati.Controllers
         }
 
         [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "Veteriner")]
-        public Task<IActionResult> Onayla([FromRoute] int id, [FromForm] int surum, CancellationToken iptal) =>
+        public Task<IActionResult> Onayla([FromRoute] int id, [FromForm] int? surum, CancellationToken iptal) =>
             KarariKaydetAsync(id, RandevuDurumu.Onaylandi, surum, iptal);
 
         [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "Veteriner")]
-        public Task<IActionResult> Reddet([FromRoute] int id, [FromForm] int surum, CancellationToken iptal) =>
+        public Task<IActionResult> Reddet([FromRoute] int id, [FromForm] int? surum, CancellationToken iptal) =>
             KarariKaydetAsync(id, RandevuDurumu.Reddedildi, surum, iptal);
 
         [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "Veteriner")]
-        public async Task<IActionResult> Tamamla([FromRoute] int id, [FromForm] int surum, CancellationToken iptal)
+        public async Task<IActionResult> Tamamla([FromRoute] int id, [FromForm] int? surum, CancellationToken iptal)
         {
-            var durum = await Randevular.TamamlaAsync(User, id, surum, iptal);
-            if (durum == null) return NotFound();
-            if (durum != RandevuDurumu.Tamamlandi)
-                return await DurumUyusmazligiAsync("Yalnızca onaylanmış bir randevu tamamlanabilir.", iptal);
+            if (surum is null or < 0) return GecersizSurum();
+            var sonuc = await Randevular.TamamlaAsync(User, id, surum.Value, iptal);
+            if (sonuc == RandevuIslemSonucu.Bulunamadi) return NotFound();
+            if (sonuc == RandevuIslemSonucu.DurumUyusmazligi)
+                return await DurumUyusmazligiAsync("Randevunun güncel durumunu kontrol edin. Yalnızca onaylanmış bir randevu tamamlanabilir.", iptal);
             return RedirectToAction(nameof(MuayeneNotu), new { id });
         }
 
@@ -108,6 +109,7 @@ namespace SifaPati.Controllers
         [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = UyeKullaniciYoneticisi.UyeRolu)]
         public async Task<IActionResult> Guncelle([FromRoute] int id, [FromForm] int? surum, RandevuTalebi talep, CancellationToken iptal)
         {
+            if (surum is null or < 0) return GecersizSurum();
             var mevcut = await Randevular.SahibineGetirAsync(SahipId, id, iptal);
             if (mevcut == null) return NotFound();
             if (mevcut.Surum != surum || mevcut.Durum == RandevuDurumu.Tamamlandi)
@@ -116,9 +118,10 @@ namespace SifaPati.Controllers
         }
 
         [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = UyeKullaniciYoneticisi.UyeRolu)]
-        public async Task<IActionResult> Sil([FromRoute] int id, [FromForm] int surum, CancellationToken iptal)
+        public async Task<IActionResult> Sil([FromRoute] int id, [FromForm] int? surum, CancellationToken iptal)
         {
-            if (!await Randevular.SilAsync(SahipId, id, surum, iptal))
+            if (surum is null or < 0) return GecersizSurum();
+            if (!await Randevular.SilAsync(SahipId, id, surum.Value, iptal))
             {
                 if (await Randevular.SahibineGetirAsync(SahipId, id, iptal) == null) return NotFound();
                 return await DurumUyusmazligiAsync("Randevu değişti veya tamamlandı. Güncel kaydı kontrol edin.", iptal);

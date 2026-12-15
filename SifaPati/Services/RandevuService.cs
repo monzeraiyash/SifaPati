@@ -41,20 +41,27 @@ namespace SifaPati.Services
                 .OrderByDescending(r => r.Durum == RandevuDurumu.Bekliyor)
                 .ThenBy(r => r.Tarih).ThenBy(r => r.Baslangic).ThenBy(r => r.RandevuId).ToListAsync(iptal);
 
-        public async Task<RandevuKararSonucu> KararVerAsync(ClaimsPrincipal kullanici, bool hekimOlarak, int id, RandevuDurumu karar,
+        public Task<RandevuIslemSonucu> KararVerAsync(ClaimsPrincipal kullanici, bool hekimOlarak, int id, RandevuDurumu karar,
             int surum, CancellationToken iptal)
         {
             if (karar is not (RandevuDurumu.Onaylandi or RandevuDurumu.Reddedildi))
                 throw new ArgumentOutOfRangeException(nameof(karar));
 
             var randevu = YonetilebilenRandevular(kullanici, hekimOlarak).Where(r => r.RandevuId == id);
-            var degisen = await randevu.Where(r => r.Durum == RandevuDurumu.Bekliyor && r.Surum == surum)
-                .ExecuteUpdateAsync(alanlar => alanlar.SetProperty(r => r.Durum, karar)
+            return DurumuDegistirAsync(randevu, RandevuDurumu.Bekliyor, karar, surum, iptal);
+        }
+
+        private static async Task<RandevuIslemSonucu> DurumuDegistirAsync(IQueryable<Randevu> randevu,
+            RandevuDurumu beklenen, RandevuDurumu yeniDurum, int surum, CancellationToken iptal)
+        {
+            // İki istek aynı sürümle geldiğinde yalnızca biri durumu değiştirebilir.
+            var degisen = await randevu.Where(r => r.Durum == beklenen && r.Surum == surum)
+                .ExecuteUpdateAsync(alanlar => alanlar.SetProperty(r => r.Durum, yeniDurum)
                     .SetProperty(r => r.Surum, r => r.Surum + 1), iptal);
-            if (degisen == 1) return RandevuKararSonucu.Kaydedildi;
+            if (degisen == 1) return RandevuIslemSonucu.Kaydedildi;
             return await randevu.AnyAsync(iptal)
-                ? RandevuKararSonucu.DahaOnceKararVerildi
-                : RandevuKararSonucu.Bulunamadi;
+                ? RandevuIslemSonucu.DurumUyusmazligi
+                : RandevuIslemSonucu.Bulunamadi;
         }
 
         private IQueryable<Randevu> HekiminRandevusu(ClaimsPrincipal kullanici, int id) =>
@@ -63,14 +70,9 @@ namespace SifaPati.Services
         public Task<Randevu?> HekiminRandevusunuGetirAsync(ClaimsPrincipal kullanici, int id, CancellationToken iptal) =>
             HekiminRandevusu(kullanici, id).AsNoTracking().Include(r => r.EvcilHayvan).SingleOrDefaultAsync(iptal);
 
-        public async Task<RandevuDurumu?> TamamlaAsync(ClaimsPrincipal kullanici, int id, int surum, CancellationToken iptal)
-        {
-            var randevu = HekiminRandevusu(kullanici, id);
-            var degisen = await randevu.Where(r => r.Durum == RandevuDurumu.Onaylandi && r.Surum == surum)
-                .ExecuteUpdateAsync(alanlar => alanlar.SetProperty(r => r.Durum, RandevuDurumu.Tamamlandi), iptal);
-            if (degisen == 1) return RandevuDurumu.Tamamlandi;
-            return await randevu.Select(r => (RandevuDurumu?)r.Durum).SingleOrDefaultAsync(iptal);
-        }
+        public Task<RandevuIslemSonucu> TamamlaAsync(ClaimsPrincipal kullanici, int id, int surum, CancellationToken iptal) =>
+            DurumuDegistirAsync(HekiminRandevusu(kullanici, id), RandevuDurumu.Onaylandi,
+                RandevuDurumu.Tamamlandi, surum, iptal);
 
         public async Task<bool> MuayeneNotunuKaydetAsync(ClaimsPrincipal kullanici, int id, string not, int surum, CancellationToken iptal)
         {

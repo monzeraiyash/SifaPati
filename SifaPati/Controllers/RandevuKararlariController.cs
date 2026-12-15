@@ -11,11 +11,15 @@ namespace SifaPati.Controllers
         [HttpGet]
         public abstract Task<IActionResult> Index(CancellationToken iptal);
 
-        protected async Task<IActionResult> KarariKaydetAsync(int id, RandevuDurumu karar, int surum, CancellationToken iptal)
+        protected IActionResult GecersizSurum() =>
+            BadRequest("Randevu sürümü geçersiz. Sayfayı yenileyip tekrar deneyin.");
+
+        protected async Task<IActionResult> KarariKaydetAsync(int id, RandevuDurumu karar, int? surum, CancellationToken iptal)
         {
-            var sonuc = await Randevular.KararVerAsync(User, hekimOlarak, id, karar, surum, iptal);
-            if (sonuc == RandevuKararSonucu.Bulunamadi) return NotFound();
-            if (sonuc == RandevuKararSonucu.DahaOnceKararVerildi)
+            if (surum is null or < 0) return GecersizSurum();
+            var sonuc = await Randevular.KararVerAsync(User, hekimOlarak, id, karar, surum.Value, iptal);
+            if (sonuc == RandevuIslemSonucu.Bulunamadi) return NotFound();
+            if (sonuc == RandevuIslemSonucu.DurumUyusmazligi)
             {
                 Response.StatusCode = StatusCodes.Status409Conflict;
                 ViewData["Uyari"] = "Randevu değişti. Karar vermeden önce güncel kaydı kontrol edin.";
