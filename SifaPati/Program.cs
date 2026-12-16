@@ -37,9 +37,18 @@ builder.Services.AddAuthorizationBuilder().AddPolicy(McpErisimi.Sema, ilke => il
     .RequireAssertion(McpErisimi.GuncelUyeMiAsync));
 builder.Services.AddMcpServer()
     .WithHttpTransport(ayarlar => ayarlar.SessionMode = HttpServerSessionMode.Stateless)
+    .WithRequestFilters(filtreler => filtreler.AddCallToolFilter(McpHatalari.Yakala))
     .WithTools<AsiTakvimiAraci>()
     .WithTools<UygunSaatlerAraci>()
     .WithTools<RandevuOlusturAraci>();
+builder.Services.Configure<ProblemDetailsOptions>(ayarlar =>
+{
+    ayarlar.CustomizeProblemDetails = baglam =>
+    {
+        if (baglam.ProblemDetails is ValidationProblemDetails)
+            baglam.ProblemDetails.Title = "Gönderilen bilgileri kontrol edin.";
+    };
+});
 builder.Services.AddControllersWithViews(ayarlar =>
 {
     ayarlar.ModelMetadataDetailsProviders.Add(new HesapDogrulamaMetinleri());

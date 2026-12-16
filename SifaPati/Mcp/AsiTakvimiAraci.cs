@@ -22,6 +22,7 @@ public class AsiTakvimiAraci(EvcilHayvanService hayvanlar, AsiKaydiService asila
         var sahipId = istek.User?.FindFirstValue(ClaimTypes.NameIdentifier);
         if (sahipId == null) throw new McpException("Üye kimliği doğrulanamadı.");
         if (string.IsNullOrWhiteSpace(hayvanAdi)) throw new McpException("Hayvan adını girin.");
+        if (hayvanId is <= 0) throw new McpException("Geçerli bir hayvan numarası girin.");
 
         var numaralar = await hayvanlar.AdaGoreNumaralariGetirAsync(sahipId, hayvanAdi.Trim(), hayvanId, iptal);
         const string bulunamadi = "Hesabınızda bu bilgilerle eşleşen hayvan bulunamadı.";

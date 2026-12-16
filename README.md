@@ -221,7 +221,9 @@ Hesaplama MVC randevu sayfasıyla aynı `RandevuService` metodunu kullanır. Hek
 
 ### randevu_olustur
 
-Üye, kendi hayvanı için hizmeti, veterineri, tarihi ve İstanbul saatine göre başlangıç saatini seçer. Örnek çağrı
+Üye, **Hayvanlarım** sayfasındaki **Hayvan no** değerini `hayvanId` olarak kullanır. Aynı adlı hayvanları ayırt etmek için tablodaki tür, ırk ve doğum tarihi bilgilerini kontrol edebilir. Hizmet numarasını **Hizmetler** sayfasından, veteriner numarasını ve uygun başlangıç saatini `uygun_saatler` sonucundan alır. Saatler İstanbul saatine göredir.
+
+Örnek çağrı
 
 ```json
 {"name":"randevu_olustur","arguments":{"hayvanId":1,"hizmetId":1,"veterinerId":2,"tarih":"2026-12-18","saat":"10:30"}}

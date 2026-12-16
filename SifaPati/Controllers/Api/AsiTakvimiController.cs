@@ -23,7 +23,8 @@ public class AsiTakvimiController(AsiKaydiService asilar, UserManager<IdentityUs
         if (sahipId == null) return Unauthorized();
 
         var takvim = await asilar.TakvimiGetirAsync(sahipId, hayvanId, iptal);
-        if (takvim == null) return NotFound();
+        if (takvim == null)
+            return Problem(statusCode: StatusCodes.Status404NotFound, title: "Hesabınızda bu hayvan bulunamadı.");
         return Ok(takvim);
     }
 }
