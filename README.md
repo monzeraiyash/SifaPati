@@ -2,17 +2,25 @@
 
 ## Öğrenci Bilgileri
 
-- **Öğrenci Numarası :** B231210571
-- **Adı Soyadı :** MONZER AIYASH
-- **Ders :** WEB PROGRAMLAMA
-- **Ders Grubu :** 1. Öğretim B
-- **GitHub Bağlantısı :** https://github.com/monzeraiyash/SifaPati
+- **Öğrenci Numarası** B231210571
+- **Adı Soyadı** MONZER AIYASH
+- **Ders** WEB PROGRAMLAMA
+- **Ders Grubu** 1. Öğretim B
+- **GitHub Bağlantısı** https://github.com/monzeraiyash/SifaPati
 
-## Proje Tanıtımı
+## Proje tanıtımı
 
-ŞifaPati, Web Programlama dersi kapsamında ASP.NET Core MVC (.NET 10) ile geliştirilen bir veteriner kliniği randevu ve hasta takip sistemidir. Hayvan sahipleri evcil hayvanlarını kaydeder, uygun bir hekimden randevu alır ve yaklaşan aşı tarihlerini takip eder. Veteriner hekimler kendi randevularını değerlendirir ve tamamladıkları muayenelerin notlarını kaydeder.
+ŞifaPati, tek bir veteriner kliniğinde randevuları, muayene notlarını ve aşı kayıtlarını takip etmek için bireysel olarak geliştirilen bir web uygulamasıdır. Örneğin Pamuk’un sahibi, yaklaşan aşı tarihini öğrenebilir ve uygun bir veteriner hekimden randevu alabilir. Bu işlemleri hem web sitesinden hem de MCP (Model Context Protocol) sunucusuna bağlanan bir yapay zekâ asistanından yapabilir.
 
-Üyeler, REST API üzerinden kendi hayvanlarının aşı takvimini görüntüleyebilir. MCP (Model Context Protocol) sunucusu, bir yapay zekâ asistanı aracılığıyla aşı takvimini sorgulama, uygun saatleri bulma ve randevu oluşturma işlemlerini destekler.
+| Rol | Yetkiler |
+| --- | --- |
+| Üye | Kendi hayvanlarını, aşı kayıtlarını ve randevularını yönetir. Tamamlanan muayenelerin notlarını okur. |
+| Veteriner | Kendisine atanan talepleri onaylar veya reddeder. Onayladığı ya da yönetici tarafından onaylanan randevuyu tamamlar ve muayene notunu yazar. |
+| Admin | Hizmetleri, hekimleri ve klinik saatlerini yönetir. Tüm hekimlerin bekleyen randevuları için karar verebilir. |
+
+ŞifaPati, C# ve ASP.NET Core MVC (.NET 10 LTS) ile geliştirilmiştir. ASP.NET Core Identity hesapları ve rolleri yönetir. Arayüzde Razor, HTML5, CSS3, Bootstrap 5, JavaScript ve jQuery kullanılır. Form verileri hem tarayıcıda hem de sunucuda doğrulanır.
+
+Ekran görüntüleri ve örnek çağrılar aynı test senaryosuna aittir. 17 Aralık 2026’da Pamuk’un aşı takvimi sorgulandı ve ertesi gün için bir muayene randevusu oluşturuldu.
 
 ## Üyelik ve giriş
 
@@ -22,7 +30,7 @@ Hayvan sahibi **Üye Ol** sayfasında e-posta adresini ve parolasını girer. AS
 
 ## Veritabanı modeli
 
-Veritabanı SQL Server üzerinde Entity Framework Core ile Code First yaklaşımı kullanılarak oluşturulur. ER diyagramı klinik tablolarını ve ASP.NET Core Identity'nin hesap ve rol ilişkilerini gösterir. `PK` birincil anahtarı, `FK` yabancı anahtarı, `UK` ise benzersiz alanı belirtir.
+Veri modeli Entity Framework Core ile Code First yaklaşımına göre tanımlanır. Migration dosyaları bu modeli SQL Server üzerinde oluşturur. ER diyagramında kliniğe ait 10 tablo ile Identity’nin hesap ve rol ilişkilerini gösteren 3 tablo yer alır. Identity tablolarında yalnızca ilgili alanlar gösterilmiştir. `PK` birincil anahtarı, `FK` yabancı anahtarı, `UK` ise benzersiz alanı belirtir.
 
 ```mermaid
 erDiagram
@@ -125,7 +133,7 @@ erDiagram
 
 - **Hesaplar ve hastalar** — Bir üye birden fazla hayvana sahip olabilir. Her hayvanın `SahipId` alanı tek bir kullanıcıya bağlanır. Her aşı kaydı da tek bir hayvana aittir.
 - **Hekimler** — Bir kullanıcı hesabı en fazla bir veteriner profiline bağlanır. `VeterinerHizmetleri` ve `VeterinerUzmanlikAlanlari` ara tabloları, hekimlerin hizmetler ve uzmanlık alanlarıyla çoktan çoğa ilişkilerini tutar.
-- **Çalışma saatleri** — Tek kliniğin haftalık saatleri `KlinikCalismaGunleri` tablosunda gün başına bir satır olarak saklanır. Randevu servisi, seçilen günün klinik saatleri ile hekimin müsaitlik aralıklarını birlikte kontrol eder.
+- **Çalışma saatleri** — Tek kliniğin haftalık saatleri `KlinikCalismaGunleri` tablosunda gün başına bir satır olarak saklanır. Bu tablo başka bir tabloya yabancı anahtarla bağlı değildir. Randevu servisi seçilen tarihin haftanın hangi gününe denk geldiğini bulur ve klinik saatleriyle hekimin müsaitlik aralıklarını karşılaştırır.
 - **Randevular** — Her randevu bir hayvana, bir hekime ve bir hizmete bağlıdır. Hizmetin adı, süresi ve ücreti randevuya ayrıca kaydedilir. Böylece hizmet tarifesi değiştiğinde geçmiş randevuların bilgileri korunur. Muayene notu yalnızca tamamlanan randevuya yazılabilir.
 
 ## Yönetim paneli
@@ -142,39 +150,83 @@ Bir randevunun tüm süresi hem kliniğin çalışma saatlerine hem de hekimin m
 
 ![Klinik çalışma saatlerinin yönetici görünümü](docs/ekran-goruntuleri/klinik-saatleri.png)
 
-## Üyenin randevularını düzenlemesi ve silmesi
+## Hayvanlar ve aşı kayıtları
 
-Üye, **Randevularım** sayfasında kendi randevusunu düzenleyebilir veya silme işlemini onaylayarak kaldırabilir. **Düzenle** ekranında hayvan, hizmet, hekim, tarih ve başlangıç saati değiştirilebilir. Sistem uygunluğu yeniden hesaplarken düzenlenen randevunun kendi saatini boş sayar. Başka bir randevuyla çakışma varsa önceki kayıt korunur.
+Üye, **Hayvanlarım** sayfasında birden fazla hayvan kaydedebilir. Her kayıt oturum açan üyeye bağlanır. Üye, adres çubuğunda hayvan veya randevu numarasını değiştirse bile başka bir üyenin kayıtlarına erişemez.
 
-Kaydedilen değişiklik yeniden onaya gider ve aynı randevu numarasıyla **Bekliyor** durumunda görünür. Hekimin veya yöneticinin eski ekrandaki onayı güncellenmiş kayda uygulanmaz. Tamamlanan randevular muayene geçmişinde saklanır.
+![Üyenin hayvanları, hayvan numaraları ve kayıt işlemleri](docs/ekran-goruntuleri/hayvanlarim.png)
 
-![Randevularım sayfasında düzenlenen randevu ve üyenin yapabileceği işlemler](docs/ekran-goruntuleri/randevularim.png)
+**Aşı kayıtları** sayfasında üye aşı adını, aşının yapıldığı tarihi ve sonraki doz tarihini kaydeder. Aşı tarihi hayvanın doğum tarihinden önce olamaz. Pamuk’un aşı geçmişinde Karma ve Kuduz kayıtları bulunur. 17 Aralık itibarıyla yalnızca Karma aşısının 24 Aralık’taki dozu yaklaşan dozlar arasındadır.
+
+![Pamuk’un aşı kayıtları ve REST API’den gelen yaklaşan dozu](docs/ekran-goruntuleri/asi-kayitlari.png)
+
+## Randevu süreci
+
+### Saat seçimi
+
+Üye, **Randevu Al** sayfasında hayvanı, hizmeti ve tarihi seçer. Sistem, hizmeti sunan hekimlerin uygun başlangıç saatlerini gösterir. Hizmet süresinin tamamı için hem hekimin hem de hayvanın diğer randevularıyla çakışma kontrolü yapılır. Örnekte Deniz Can için son uygun başlangıç saati 10.30’dur.
+
+![18 Aralık’ta Pamuk için 30 dakikalık muayeneye uygun hekimler](docs/ekran-goruntuleri/randevu-al.png)
+
+### Üyenin görünümü
+
+MCP Inspector üzerinden oluşturulan talep üyenin **Randevularım** sayfasında **Bekliyor** durumunda göründü.
+
+![Üyenin ekranında Pamuk’un 10.30–11.00 arasındaki randevusu](docs/ekran-goruntuleri/randevularim.png)
+
+Üye, tamamlanmamış bir randevuyu silebilir veya hayvanı, hizmeti, hekimi, tarihi ve saati değiştirebilir. Sistem düzenlenen randevunun kendi saatini boş sayarak uygunluğu yeniden hesaplar. Çakışma varsa eski kayıt korunur. Değişiklik kaydedilirse aynı randevu yeniden onaya gider. Eski ekran üzerinden verilen karar güncel kayda uygulanmaz.
+
+### Hekimin görünümü
+
+Veteriner hekim, **Randevularım** sayfasının **Hekim olarak randevularım** bölümünde yalnızca kendisine atanan talepleri değerlendirir. Yönetici ise **Yönetim Paneli** üzerinden tüm bekleyen talepleri görebilir.
+
+![Deniz Can’ın ekranında aynı talep için Onayla ve Reddet düğmeleri](docs/ekran-goruntuleri/hekim-randevulari.png)
+
+Reddedilen talebin saati yeniden açılır. Onaylanan randevuyu ilgili hekim **Tamamla** düğmesiyle kapatır ve ardından muayene notunu girer. Hayvan sahibi bu notu kendi randevu geçmişinde görebilir.
 
 ## REST API ile aşı takvimi
 
-`GET /api/hayvanlar/{hayvanId}/asi-takvimi` oturum açmış üyenin seçtiği hayvanın aşı takvimini getirir. Üye kimliği oturumdan alınır. Servis, hayvan numarasını ve sahip kimliğini aynı LINQ sorgusunda kontrol eder. Yanıt yalnızca takvim için gereken alanları içeren bir DTO'dur.
+`GET /api/hayvanlar/{hayvanId}/asi-takvimi` oturum açmış üyenin seçtiği hayvanın aşı takvimini getirir. Üye kimliği oturumdan alınır. Servis, hayvan numarasını ve sahip kimliğini aynı LINQ sorgusunda kontrol eder. API, takvim için gereken alanları `AsiTakvimiDto` ile döndürür.
 
 `asiGecmisi` yapılan aşıları en yeniden en eskiye sıralar. `yaklasanDozlar` sonraki doz tarihi İstanbul saatine göre bugün veya daha sonra olan kayıtları en yakın tarihten başlayarak gösterir. Aşı kaydı bulunmayan bir hayvan için iki liste de boştur. Üye, **Hayvanlarım** sayfasından hayvanının **Aşı kayıtları** sayfasına girip **Yaklaşan dozlar** bölümünü açtığında uygulama bu ucu çağırır.
 
-Oturum açmış bir üyenin örnek isteği
+### Örnek istek
+
+Aşağıdaki istek Pamuk’un sahibinin oturumuyla yerel test sunucusuna gönderildi. Örnekte oturum çerezi gösterilmemiştir.
 
 ```http
-GET /api/hayvanlar/7/asi-takvimi HTTP/1.1
+GET /api/hayvanlar/1/asi-takvimi HTTP/1.1
+Host: 127.0.0.1:51947
 Accept: application/json
 ```
 
-10 Aralık 2026 için örnek yanıt (`200 OK`)
+### Örnek yanıt
+
+17 Aralık 2026 tarihinde sunucu `200 OK` durum koduyla aşağıdaki verileri döndürdü.
 
 ```json
 {
-  "hayvanId": 7,
+  "hayvanId": 1,
   "hayvanAdi": "Pamuk",
   "asiGecmisi": [
-    { "asiKaydiId": 12, "asiAdi": "Karma", "yapildigiTarih": "2026-11-15", "sonrakiDozTarihi": "2026-12-15" },
-    { "asiKaydiId": 8, "asiAdi": "Kuduz", "yapildigiTarih": "2025-12-01", "sonrakiDozTarihi": "2026-12-01" }
+    {
+      "asiKaydiId": 1,
+      "asiAdi": "Karma",
+      "yapildigiTarih": "2026-11-25",
+      "sonrakiDozTarihi": "2026-12-24"
+    },
+    {
+      "asiKaydiId": 2,
+      "asiAdi": "Kuduz",
+      "yapildigiTarih": "2026-10-11",
+      "sonrakiDozTarihi": "2026-12-09"
+    }
   ],
   "yaklasanDozlar": [
-    { "asiAdi": "Karma", "sonrakiDozTarihi": "2026-12-15" }
+    {
+      "asiAdi": "Karma",
+      "sonrakiDozTarihi": "2026-12-24"
+    }
   ]
 }
 ```
@@ -189,19 +241,25 @@ Accept: application/json
 
 ## MCP sunucusu
 
-ŞifaPati, `/mcp` yolunda Streamable HTTP üzerinden iki bilgi sorgulama aracı ve bir randevu oluşturma aracı sunar. MCP Inspector ile denemek için üye hesabınızla **Hayvanlarım** sayfasını açın ve **MCP erişim anahtarı oluştur** düğmesine basın. Anahtar 15 dakika geçerlidir. Inspector'da uygulamanın adresine `/mcp` ekleyin ve `Authorization` başlığının değerini `Bearer <kişisel anahtar>` olarak girin. Visual Studio'nun HTTPS profilinde adres `https://localhost:7228/mcp` olur.
+`ModelContextProtocol.AspNetCore` ile oluşturulan sunucu, `/mcp` yolunda Streamable HTTP üzerinden üç araç sunar. Sunucu her istekte erişim anahtarını ve güncel Üye yetkisini kontrol eder. MCP Inspector ile denemek için üye hesabınızla **Hayvanlarım** sayfasını açın ve **MCP erişim anahtarı oluştur** düğmesine basın. Anahtar 15 dakika geçerlidir. Inspector'da uygulamanın adresine `/mcp` ekleyin ve `Authorization` başlığının değerini `Bearer <kişisel anahtar>` olarak girin. Visual Studio'nun HTTPS profilinde adres `https://localhost:7228/mcp` olur.
 
-Yerel HTTP profiliyle denemek için depo kökünde `dotnet run --project SifaPati --launch-profile http` komutunu çalıştırın. Bu profilde Inspector bağlantısı `http://localhost:5068/mcp` olur. **Tools** bölümünden aracı seçip aşağıdaki örneklere kendi verilerinizi girerek çağırabilirsiniz.
+Bu rapordaki örnekler ayrı bir test veritabanında ve geçici bir yerel bağlantı noktasında çalıştırıldı. Projenin HTTP profiliyle denemek için depo kökünde `dotnet run --project SifaPati --launch-profile http` komutunu çalıştırın. Bu profilde Inspector bağlantısı `http://localhost:5068/mcp` olur. **Tools** bölümünden aracı seçip aşağıdaki örneklere kendi verilerinizi girerek çağırabilirsiniz.
 
 ### asi_takvimi
 
 “Pamuk’un bir sonraki aşısı ne zaman?” sorusu için örnek araç çağrısı
 
 ```json
-{"name":"asi_takvimi","arguments":{"hayvanAdi":"Pamuk"}}
+{
+  "name": "asi_takvimi",
+  "arguments": {
+    "hayvanAdi": "Pamuk",
+    "hayvanId": null
+  }
+}
 ```
 
-Araç, üyeyi erişim anahtarından tanır ve yalnızca o üyeye ait hayvanlarda arama yapar. Aşı geçmişini ve yaklaşan dozları REST API ile aynı `AsiKaydiService.TakvimiGetirAsync` metodundan alır. Üyenin aynı adda iki hayvanı varsa araç eşleşen numaraları bildirir. Üye seçim yaptığında aynı çağrıya `hayvanId` eklenir.
+Araç, üyeyi erişim anahtarından tanır ve yalnızca o üyeye ait hayvanlarda arama yapar. Aşı geçmişini ve yaklaşan dozları REST API ile aynı `AsiKaydiService.TakvimiGetirAsync` metodundan alır. Üyenin aynı adda iki hayvanı varsa araç eşleşen numaraları bildirir. Tek eşleşme varsa `hayvanId` boş bırakılabilir. Birden fazla eşleşme varsa üye, seçtiği hayvanın numarasını `hayvanId` alanına girer. Örnekte hem araç hem de REST API, Pamuk’un bir sonraki Karma dozu için 24 Aralık 2026 tarihini döndürdü.
 
 ![MCP Inspector'da Pamuk'un aşı geçmişi ve yaklaşan dozu](docs/ekran-goruntuleri/mcp-asi-takvimi.png)
 
@@ -210,12 +268,18 @@ Araç, üyeyi erişim anahtarından tanır ve yalnızca o üyeye ait hayvanlarda
 “18 Aralık’ta muayene için hangi hekimler müsait?” sorusu için örnek araç çağrısı. Hizmet numarası **Hizmetler** sayfasında görülebilir.
 
 ```json
-{"name":"uygun_saatler","arguments":{"hizmetId":1,"tarih":"2026-12-18"}}
+{
+  "name": "uygun_saatler",
+  "arguments": {
+    "hizmetId": 1,
+    "tarih": "2026-12-18"
+  }
+}
 ```
 
-Araç, hizmetin süresini ve o gün hizmeti verebilecek hekimlerin uygun başlangıç aralıklarını getirir. Örneğin `ilkBaslangic` değeri `10:00` ve `sonBaslangic` değeri `10:15` ise randevu bu iki saat dahil aradaki herhangi bir dakikada başlayabilir. Uygun saat bulunmadığında `saatler` listesi boş döner.
+Araç, 30 dakikalık muayene için Aylin Ak’ın **09.00–10.00**, Deniz Can’ın **10.00–10.30** arasında randevuya başlayabileceğini gösterdi. `ilkBaslangic` ve `sonBaslangic` aralığa dahildir. Uygun saat yoksa `saatler` listesi boş döner.
 
-Hesaplama MVC randevu sayfasıyla aynı `RandevuService` metodunu kullanır. Hekimin çalışma saatlerini, hizmet süresini ve hekimin dolu saatlerini dikkate alır. Reddedilen randevular saatleri serbest bırakır. Araç klinik müsaitliğini İstanbul saatine göre gösterir. Randevu alınırken seçilen hayvanın kendi randevuları da kontrol edilir.
+MVC ve MCP, uygun saatleri `RandevuService` içinde aynı kurallarla hesaplar. Bu araç hizmet ve tarihe göre klinik saatlerini, hekimin müsaitliğini ve dolu saatlerini kontrol eder. Hayvanın kendi randevuları ayrıca rezervasyon sırasında kontrol edilir.
 
 ![MCP Inspector'da muayene için uygun hekimler ve başlangıç saatleri](docs/ekran-goruntuleri/mcp-uygun-saatler.png)
 
@@ -223,12 +287,21 @@ Hesaplama MVC randevu sayfasıyla aynı `RandevuService` metodunu kullanır. Hek
 
 Üye, **Hayvanlarım** sayfasındaki **Hayvan no** değerini `hayvanId` olarak kullanır. Aynı adlı hayvanları ayırt etmek için tablodaki tür, ırk ve doğum tarihi bilgilerini kontrol edebilir. Hizmet numarasını **Hizmetler** sayfasından, veteriner numarasını ve uygun başlangıç saatini `uygun_saatler` sonucundan alır. Saatler İstanbul saatine göredir.
 
-Örnek çağrı
+Pamuk için Deniz Can’ın son uygun başlangıç saati seçildi.
 
 ```json
-{"name":"randevu_olustur","arguments":{"hayvanId":1,"hizmetId":1,"veterinerId":2,"tarih":"2026-12-18","saat":"10:30"}}
+{
+  "name": "randevu_olustur",
+  "arguments": {
+    "hayvanId": 1,
+    "hizmetId": 1,
+    "veterinerId": 2,
+    "tarih": "2026-12-18",
+    "saat": "10:30"
+  }
+}
 ```
 
-Araç sahip kimliğini erişim anahtarından, süre ve ücreti hizmet kaydından alır. MVC sayfasının kullandığı `RandevuService.KaydetAsync` metodu, kayıt anında sahipliği ve hizmetin tüm süresi boyunca müsaitliği kontrol eder. Başarılı talep **Bekliyor** durumuyla **Randevularım** sayfasında görünür. Hekimin veya hayvanın başka bir randevusu varsa ya da hizmet hekimin çalışma saatlerine sığmıyorsa araç sebebini bildirir.
+Araç sahip kimliğini erişim anahtarından, süre ve ücreti hizmet kaydından alır. MVC sayfasının kullandığı `RandevuService.KaydetAsync` metodu, kayıt anında sahipliği ve hizmetin tüm süresi boyunca müsaitliği kontrol eder. Örnekte 18 Aralık 2026 günü 10.30–11.00 arasındaki muayene randevusu 500 TL ücretle **Bekliyor** durumunda kaydedildi. Hekimin veya hayvanın başka bir randevusu varsa ya da hizmet hekimin çalışma saatlerine sığmıyorsa araç sebebini bildirir.
 
 ![MCP Inspector'da Bekliyor durumunda oluşturulan randevu](docs/ekran-goruntuleri/mcp-randevu-olustur.png)
