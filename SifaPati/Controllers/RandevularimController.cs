@@ -155,7 +155,7 @@ namespace SifaPati.Controllers
             var hizmetListesi = await hizmetler.ListeleAsync(iptal);
             if (secim.HizmetId.HasValue && !hizmetListesi.Any(h => h.HizmetId == secim.HizmetId))
                 ModelState.AddModelError(string.Empty, "Seçilen hizmet artık mevcut değil.");
-            if (secim.Tarih < RandevuService.Bugun)
+            if (secim.Tarih < KlinikSaati.Bugun)
                 ModelState.AddModelError(string.Empty, "Bugünü veya sonraki bir tarihi seçin.");
 
             var arandi = secim.HayvanId.HasValue && secim.HizmetId.HasValue && secim.Tarih.HasValue;

@@ -10,8 +10,6 @@ namespace SifaPati.Services
 {
     public class RandevuService(ApplicationDbContext veritabani)
     {
-        public static DateOnly Bugun => KlinikSaati.Bugun;
-
         private IQueryable<Randevu> SahibinRandevusu(string sahipId, int id) =>
             veritabani.Randevular.Where(r => r.RandevuId == id && r.EvcilHayvan.SahipId == sahipId);
 
@@ -179,7 +177,7 @@ namespace SifaPati.Services
                 .AnyAsync(iptal);
             if (!hayvanVar) return "Kendi evcil hayvanlarınızdan birini seçin.";
 
-            var randevu = new Randevu();
+            Randevu randevu;
             if (duzenlenenId is int id)
             {
                 var mevcut = await veritabani.Randevular
@@ -189,6 +187,10 @@ namespace SifaPati.Services
                 if (mevcut.Durum == RandevuDurumu.Tamamlandi || mevcut.Surum != surum)
                     return "Randevu değişti. Güncel kaydı kontrol edin.";
                 randevu = mevcut;
+            }
+            else
+            {
+                randevu = new Randevu();
             }
 
             var hizmet = await veritabani.VeterinerHizmetleri.Where(h => h.VeterinerId == veterinerId && h.HizmetId == hizmetId)

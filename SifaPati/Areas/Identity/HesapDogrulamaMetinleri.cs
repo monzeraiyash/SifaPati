@@ -17,7 +17,6 @@ public sealed class HesapDogrulamaMetinleri : IValidationMetadataProvider
             {
                 RequiredAttribute => "Bu alan zorunludur.",
                 EmailAddressAttribute => "Geçerli bir e-posta adresi girin.",
-                PhoneAttribute => "Geçerli bir telefon numarası girin.",
                 CompareAttribute => "Parolalar eşleşmiyor.",
                 StringLengthAttribute => "Bu alan {2} ile {1} karakter arasında olmalıdır.",
                 _ => kural.ErrorMessage

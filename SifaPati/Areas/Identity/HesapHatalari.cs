@@ -12,18 +12,6 @@ public sealed class HesapHatalari : IdentityErrorDescriber
     public override IdentityError ConcurrencyFailure() =>
         Hata(nameof(ConcurrencyFailure), "Hesap başka bir işlemde güncellendi. Lütfen yeniden deneyin.");
 
-    public override IdentityError PasswordMismatch() =>
-        Hata(nameof(PasswordMismatch), "Mevcut parola hatalı.");
-
-    public override IdentityError InvalidToken() =>
-        Hata(nameof(InvalidToken), "Doğrulama bağlantısı geçersiz veya süresi dolmuş.");
-
-    public override IdentityError RecoveryCodeRedemptionFailed() =>
-        Hata(nameof(RecoveryCodeRedemptionFailed), "Kurtarma kodu geçersiz veya daha önce kullanılmış.");
-
-    public override IdentityError LoginAlreadyAssociated() =>
-        Hata(nameof(LoginAlreadyAssociated), "Bu giriş yöntemi başka bir hesaba bağlı.");
-
     public override IdentityError InvalidUserName(string? userName) =>
         Hata(nameof(InvalidUserName), "Kullanıcı adı geçersiz.");
 
@@ -35,9 +23,6 @@ public sealed class HesapHatalari : IdentityErrorDescriber
 
     public override IdentityError DuplicateEmail(string email) =>
         Hata(nameof(DuplicateEmail), "Bu e-posta adresiyle kayıtlı bir hesap zaten var.");
-
-    public override IdentityError UserAlreadyHasPassword() =>
-        Hata(nameof(UserAlreadyHasPassword), "Hesap için zaten bir parola belirlenmiş.");
 
     public override IdentityError PasswordTooShort(int length) =>
         Hata(nameof(PasswordTooShort), $"Parola en az {length} karakter olmalıdır.");

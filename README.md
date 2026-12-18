@@ -20,7 +20,7 @@
 
 ŞifaPati, C# ve ASP.NET Core MVC (.NET 10 LTS) ile geliştirilmiştir. ASP.NET Core Identity hesapları ve rolleri yönetir. Arayüzde Razor, HTML5, CSS3, Bootstrap 5, JavaScript ve jQuery kullanılır. Form verileri hem tarayıcıda hem de sunucuda doğrulanır.
 
-Ekran görüntüleri ve örnek çağrılar aynı test senaryosuna aittir. 17 Aralık 2026’da Pamuk’un aşı takvimi sorgulandı ve ertesi gün için bir muayene randevusu oluşturuldu.
+Ekran görüntüleri ve örnek çağrılar aynı test senaryosuna aittir. Pamuk’un aşı takvimi sorgulandı ve 25 Aralık 2026 için bir muayene randevusu oluşturuldu.
 
 ## Üyelik ve giriş
 
@@ -138,6 +138,8 @@ erDiagram
 
 ## Yönetim paneli
 
+İlk kurulumda SQL Server LocalDB veritabanını oluşturmak için Visual Studio Paket Yöneticisi Konsolunda `SifaPati` projesini seçip `Update-Database` komutunu çalıştırın. Ödevde belirtilen yönetici e-postasını ve parolasını projenin yerel `User Secrets` ayarlarına sırasıyla `Yonetici:Eposta` ve `Yonetici:Parola` olarak kaydedin. Ardından depo kökünde `dotnet run --project SifaPati --launch-profile http -- --yonetici-olustur` komutunu bir kez çalıştırın. Yönetici hesabı oluşturulduktan sonra uygulamayı Visual Studio üzerinden başlatabilirsiniz.
+
 Yönetici, **Yönetim Paneli** üzerinden randevu taleplerini onaylayabilir veya reddedebilir, veterinerlerin uzmanlık alanlarını ve müsaitliklerini düzenleyebilir, hizmetlerin süre ve ücretlerini güncelleyebilir ve kliniğin haftalık çalışma saatlerini belirleyebilir. `/YonetimPaneli` adresine erişim sunucuda `Admin` rolüyle sınırlandırılmıştır.
 
 ![Yönetim panelinde randevu, veteriner, hizmet ve klinik saati yönetimi](docs/ekran-goruntuleri/yonetim-paneli.png)
@@ -166,7 +168,7 @@ Bir randevunun tüm süresi hem kliniğin çalışma saatlerine hem de hekimin m
 
 Üye, **Randevu Al** sayfasında hayvanı, hizmeti ve tarihi seçer. Sistem, hizmeti sunan hekimlerin uygun başlangıç saatlerini gösterir. Hizmet süresinin tamamı için hem hekimin hem de hayvanın diğer randevularıyla çakışma kontrolü yapılır. Örnekte Deniz Can için son uygun başlangıç saati 10.30’dur.
 
-![18 Aralık’ta Pamuk için 30 dakikalık muayeneye uygun hekimler](docs/ekran-goruntuleri/randevu-al.png)
+![25 Aralık’ta Pamuk için 30 dakikalık muayeneye uygun hekimler](docs/ekran-goruntuleri/randevu-al.png)
 
 ### Üyenin görünümü
 
@@ -265,14 +267,14 @@ Araç, üyeyi erişim anahtarından tanır ve yalnızca o üyeye ait hayvanlarda
 
 ### uygun_saatler
 
-“18 Aralık’ta muayene için hangi hekimler müsait?” sorusu için örnek araç çağrısı. Hizmet numarası **Hizmetler** sayfasında görülebilir.
+“25 Aralık’ta muayene için hangi hekimler müsait?” sorusu için örnek araç çağrısı. Hizmet numarası **Hizmetler** sayfasında görülebilir.
 
 ```json
 {
   "name": "uygun_saatler",
   "arguments": {
     "hizmetId": 1,
-    "tarih": "2026-12-18"
+    "tarih": "2026-12-25"
   }
 }
 ```
@@ -296,12 +298,12 @@ Pamuk için Deniz Can’ın son uygun başlangıç saati seçildi.
     "hayvanId": 1,
     "hizmetId": 1,
     "veterinerId": 2,
-    "tarih": "2026-12-18",
+    "tarih": "2026-12-25",
     "saat": "10:30"
   }
 }
 ```
 
-Araç sahip kimliğini erişim anahtarından, süre ve ücreti hizmet kaydından alır. MVC sayfasının kullandığı `RandevuService.KaydetAsync` metodu, kayıt anında sahipliği ve hizmetin tüm süresi boyunca müsaitliği kontrol eder. Örnekte 18 Aralık 2026 günü 10.30–11.00 arasındaki muayene randevusu 500 TL ücretle **Bekliyor** durumunda kaydedildi. Hekimin veya hayvanın başka bir randevusu varsa ya da hizmet hekimin çalışma saatlerine sığmıyorsa araç sebebini bildirir.
+Araç sahip kimliğini erişim anahtarından, süre ve ücreti hizmet kaydından alır. MVC sayfasının kullandığı `RandevuService.KaydetAsync` metodu, kayıt anında sahipliği ve hizmetin tüm süresi boyunca müsaitliği kontrol eder. Örnekte 25 Aralık 2026 günü 10.30–11.00 arasındaki muayene randevusu 500 TL ücretle **Bekliyor** durumunda kaydedildi. Hekimin veya hayvanın başka bir randevusu varsa ya da hizmet hekimin çalışma saatlerine sığmıyorsa araç sebebini bildirir.
 
 ![MCP Inspector'da Bekliyor durumunda oluşturulan randevu](docs/ekran-goruntuleri/mcp-randevu-olustur.png)

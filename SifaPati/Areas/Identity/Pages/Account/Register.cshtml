@@ -26,15 +26,6 @@
     <button id="registerSubmit" type="submit" class="btn btn-primary">Üye Ol</button>
 </form>
 <p class="mt-3"><a asp-page="./Login" asp-route-returnUrl="@ViewData["DonusAdresi"]">Hesabım var, giriş yap</a></p>
-@if (Model.ExternalLogins is { Count: > 0 })
-{
-    <form asp-page="./ExternalLogin" asp-route-returnUrl="@ViewData["DonusAdresi"]" method="post">
-        @foreach (var saglayici in Model.ExternalLogins)
-        {
-            <button class="btn btn-outline-primary" type="submit" name="provider" value="@saglayici.Name">@saglayici.DisplayName ile devam et</button>
-        }
-    </form>
-}
 
 @section Scripts {
     <partial name="/Views/Shared/_ValidationScriptsPartial.cshtml" />

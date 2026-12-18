@@ -53,7 +53,7 @@ else
         <div class="col-md-3">
             <label for="tarih" class="form-label">Tarih</label>
             <input id="tarih" type="date" name="tarih" value="@tarih" required class="form-control"
-                   min="@RandevuService.Bugun.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
+                   min="@KlinikSaati.Bugun.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
         </div>
         <div class="col-md-auto">
             <button type="submit" class="btn btn-outline-primary">Uygun saatleri göster</button>

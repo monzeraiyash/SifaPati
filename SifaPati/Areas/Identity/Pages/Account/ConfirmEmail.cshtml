@@ -5,5 +5,12 @@
 }
 
 <h1>@ViewData["Title"]</h1>
-<partial name="/Areas/Identity/Pages/Account/_StatusMessage.cshtml" model="Model.StatusMessage" />
+@if (Model.StatusMessage == "Thank you for confirming your email.")
+{
+    <p class="alert alert-success" role="status">E-posta adresiniz onaylandı.</p>
+}
+else
+{
+    <p class="alert alert-danger" role="alert">E-posta adresiniz onaylanamadı.</p>
+}
 <a asp-page="./Login" asp-route-returnUrl="@ViewData["DonusAdresi"]">Giriş yap</a>

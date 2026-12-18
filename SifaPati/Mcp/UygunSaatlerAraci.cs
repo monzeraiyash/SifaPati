@@ -18,7 +18,7 @@ public class UygunSaatlerAraci(RandevuService randevular)
         CancellationToken iptal)
     {
         if (hizmetId <= 0) throw new McpException("Geçerli bir hizmet numarası girin.");
-        if (tarih < RandevuService.Bugun) throw new McpException("Bugünü veya sonraki bir tarihi seçin.");
+        if (tarih < KlinikSaati.Bugun) throw new McpException("Bugünü veya sonraki bir tarihi seçin.");
 
         return await randevular.HizmetSaatleriniGetirAsync(hizmetId, tarih, iptal)
             ?? throw new McpException("Seçilen hizmet bulunamadı.");

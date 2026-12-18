@@ -9,8 +9,8 @@ using SifaPati.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException("DefaultConnection bağlantı dizesi bulunamadı.");
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
@@ -59,11 +59,14 @@ builder.Services.AddControllersWithViews(ayarlar =>
 });
 builder.Services.AddRazorPages(ayarlar =>
 {
-    ayarlar.Conventions.AddAreaFolderApplicationModelConvention("Identity", "/Account",
-        sayfa => sayfa.Filters.Add(new HesapBildirimleri()));
-    foreach (var yol in new[] { "/Account/Manage/EnableAuthenticator", "/Account/Manage/Disable2fa" })
-        ayarlar.Conventions.AddAreaPageApplicationModelConvention("Identity", yol,
-            sayfa => sayfa.Filters.Add(new TypeFilterAttribute<DogrulamaOturumu>()));
+    // Identity paketinin diğer hazır sayfaları için adres oluşturma.
+    ayarlar.Conventions.AddAreaFolderRouteModelConvention("Identity", "/", sayfa =>
+    {
+        if (sayfa.ViewEnginePath is not ("/Account/Register" or "/Account/RegisterConfirmation"
+            or "/Account/ConfirmEmail" or "/Account/Login" or "/Account/Logout"
+            or "/Account/AccessDenied" or "/Account/Lockout"))
+            sayfa.Selectors.Clear();
+    });
 });
 
 var app = builder.Build();
@@ -83,7 +86,6 @@ if (args.Contains("--yonetici-olustur"))
     return;
 }
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseMigrationsEndPoint();
@@ -91,7 +93,6 @@ if (app.Environment.IsDevelopment())
 else
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
